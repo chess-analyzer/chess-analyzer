@@ -134,48 +134,27 @@ input,textarea,select{
 .loading{text-align:center;color:#9a3412;font-size:13px;padding:14px}
 .confetti{position:fixed;width:10px;height:14px;pointer-events:none;z-index:100;animation:confettiFall 2s linear forwards}
 @keyframes confettiFall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
-
-/* زرار الصفحة الرئيسية */
-.homeBtn{
-  display:block;margin:20px auto 0;
-  padding:12px 24px;
-  background:linear-gradient(135deg,#f97316,#ea580c);
-  border:none;border-radius:12px;color:#fff;
-  font-size:15px;font-weight:bold;cursor:pointer;font-family:inherit;
-  box-shadow:0 8px 20px rgba(234,88,12,.35);
-}
-.homeBtn:hover{transform:translateY(-2px)}
-
-/* بطاقة "سوّ اختبارك" */
-.tryOwnBtn{
-  width:100%;padding:18px;margin-top:16px;
-  background:linear-gradient(135deg,#3b82f6,#2563eb);
-  border:none;border-radius:14px;color:#fff;
-  font-size:17px;font-weight:bold;cursor:pointer;font-family:inherit;
-  box-shadow:0 12px 30px rgba(59,130,246,.5);
-  transition:transform .15s;
-}
+.homeBtn{display:block;margin:20px auto 0;padding:12px 24px;background:linear-gradient(135deg,#f97316,#ea580c);border:none;border-radius:12px;color:#fff;font-size:15px;font-weight:bold;cursor:pointer;font-family:inherit;box-shadow:0 8px 20px rgba(234,88,12,.35)}
+.tryOwnBtn{width:100%;padding:18px;margin-top:16px;background:linear-gradient(135deg,#3b82f6,#2563eb);border:none;border-radius:14px;color:#fff;font-size:17px;font-weight:bold;cursor:pointer;font-family:inherit;box-shadow:0 12px 30px rgba(59,130,246,.5);transition:transform .15s}
 .tryOwnBtn:hover{transform:translateY(-3px) scale(1.02)}
 </style>
 </head>
 <body>
-<div class="container">
+  <div class="container">
 
-  <!-- ====== شاشة "سوّ اختبار خاص" (الزائر الجديد) ====== -->
-  <div class="card hidden" id="landingScreen">
+  <div class="card" id="landingScreen">
     <h1>💛 اختبار الصداقة</h1>
-    <p class="sub">سوّي اختبار صداقتك الخاص، شارك الرابط مع أصحابك، وشوف مين أفضل صديق</p>
+    <p class="sub">سوّي اختبار صداقتك الخاص، شارك الرابط مع أصحابك</p>
     <button class="tryOwnBtn" onclick="goToCreator()">✏️ سوّ اختبارك الخاص</button>
-    <button class="homeBtn" onclick="showMyResults()" id="ownerResultsBtn" style="display:none">🏆 شوف نتائجي</button>
+    <button class="homeBtn hidden" onclick="showMyResults()" id="ownerResultsBtn">🏆 شوف نتائجي</button>
   </div>
 
-  <!-- ====== شاشة إنشاء الاختبار ====== -->
   <div class="card hidden" id="creatorScreen">
     <h1>💛 اختبار الصداقة</h1>
-    <p class="sub">اكتب أسئلة اختبار الصداقة، والصديق يجاوب، وتشوف ترتيبكم</p>
+    <p class="sub">اكتب أسئلة اختبار الصداقة</p>
     <div class="field">
       <label>اسم الاختبار</label>
-      <input type="text" id="quizTitle" placeholder="اختبار الصداقة" value="هل أنت صديق حقيقي؟">
+      <input type="text" id="quizTitle" value="هل أنت صديق حقيقي؟">
     </div>
     <div class="field">
       <label>اسمك</label>
@@ -197,7 +176,6 @@ input,textarea,select{
     <button class="btn ghost" onclick="showLanding()">↩️ رجوع</button>
   </div>
 
-  <!-- ====== شاشة رابط المشاركة (للصديق فقط) ====== -->
   <div class="card hidden" id="linkScreen">
     <h1>✅ الاختبار جاهز!</h1>
     <p class="sub">انسخ الرابط وأرسله لصديقك</p>
@@ -210,17 +188,15 @@ input,textarea,select{
     <button class="btn ghost" onclick="backToCreator()">↩️ رجوع</button>
   </div>
 
-  <!-- ====== شاشة "نتائجي" (صاحب الاختبار فقط) ====== -->
   <div class="card hidden" id="ownerResultsScreen">
     <h1>🏆 نتائج اختباري</h1>
-    <p class="sub">كل الناس اللي جاوبوا على اختباري</p>
+    <p class="sub">كل الناس اللي جاوبوا</p>
     <div class="board" id="ownerBoard">
       <div class="loading">⏳ جاري تحميل الترتيب...</div>
     </div>
     <button class="btn ghost" onclick="showLanding()">↩️ رجوع</button>
   </div>
 
-  <!-- ====== شاشة الصديق ====== -->
   <div class="card hidden" id="playerScreen">
     <h1 id="playerQuizTitle">💛 اختبار الصداقة</h1>
     <p class="sub" id="playerInfo"></p>
@@ -230,10 +206,9 @@ input,textarea,select{
     <button class="btn" id="nextBtn" onclick="submitAnswer()" disabled>التالي</button>
   </div>
 
-  <!-- ====== شاشة النتيجة ====== -->
   <div class="card hidden" id="resultScreen">
     <div class="resultBox">
-      <h1 id="resultTitle">نتيجتك</h1>
+      <h1>نتيجتك</h1>
       <div class="bigScore" id="bigScore">0<span>/100</span></div>
       <div class="stars" id="starsRow"></div>
       <div class="reaction" id="reactionBox">
@@ -242,16 +217,16 @@ input,textarea,select{
       </div>
       <div class="badge" id="badgeBox"></div>
       <div class="stats">
-        <div class="statBox"><div class="statNum" id="statCorrect">0</div><div class="statLabel">إجابات صحيحة</div></div>
-        <div class="statBox"><div class="statNum" id="statWrong">0</div><div class="statLabel">إجابات خاطئة</div></div>
+        <div class="statBox"><div class="statNum" id="statCorrect">0</div><div class="statLabel">صحيحة</div></div>
+        <div class="statBox"><div class="statNum" id="statWrong">0</div><div class="statLabel">خاطئة</div></div>
         <div class="statBox"><div class="statNum" id="statTotal">0</div><div class="statLabel">الإجمالي</div></div>
       </div>
       <div class="field" style="margin-top:16px">
-        <label>اسمك (للدخول في الترتيب)</label>
+        <label>اسمك</label>
         <input type="text" id="playerNameInput" placeholder="اكتب اسمك">
       </div>
-      <button class="btn" onclick="saveMyScore()">💾 حفظ نتيجتي في الترتيب</button>
-      <button class="btn ghost" onclick="restartPlayer()">🔄 إعادة الاختبار</button>
+      <button class="btn" onclick="saveMyScore()">💾 حفظ نتيجتي</button>
+      <button class="btn ghost" onclick="restartPlayer()">🔄 إعادة</button>
       <button class="tryOwnBtn" onclick="goToCreator()">✏️ سوّ اختبارك الخاص</button>
       <div class="board" id="playerBoard" style="margin-top:16px">
         <h3>🏆 ترتيب الأصدقاء</h3>
@@ -260,9 +235,8 @@ input,textarea,select{
     </div>
   </div>
 
-</div>
-
-<script>
+  </div>
+  <script>
 const JSONBIN_API_KEY = '$2a$10$YDEOcA67j602CYOM6iLgsOnuTdUIti6YIm3Ts/ZJ70nnINnIyiFW';
 const JSONBIN_BIN_ID = '6b241dca26847e55ce60b72e';
 const JSONBIN_URL = 'https://api.jsonbin.io/v3/b/' + JSONBIN_BIN_ID;
@@ -271,26 +245,22 @@ let quiz = null;
 let answers = [];
 let currentIndex = 0;
 let selectedOption = null;
-let isOwner = false;
 
-// ============ ردود الفعل ============
 function getReaction(score){
-  if(score >= 95) return { emoji:'👑', text:'أسطورة! أنت فنان!', badge:'👑 فنان', badgeClass:'badge badge-gold', reactClass:'reaction gold', bodyClass:'score-gold', confetti:true };
-  if(score >= 80) return { emoji:'🔥', text:'كفو! شغل نظيف', badge:'🔥 محترف', badgeClass:'badge badge-gold', reactClass:'reaction gold', bodyClass:'score-gold', confetti:true };
-  if(score >= 65) return { emoji:'😎', text:'مو بطال، بس مقبول', badge:'😎 مقبول', badgeClass:'badge badge-silver', reactClass:'reaction silver', bodyClass:'score-silver', confetti:false };
-  if(score >= 50) return { emoji:'🙂', text:'خوي نص نص', badge:'🙂 نص نص', badgeClass:'badge badge-bronze', reactClass:'reaction bronze', bodyClass:'score-bronze', confetti:false };
-  if(score >= 30) return { emoji:'😐', text:'ياخي أنت خوي؟', badge:'😐 مش خوي', badgeClass:'badge badge-low', reactClass:'reaction low', bodyClass:'score-low', confetti:false };
-  return { emoji:'💀', text:'أبلع بلوك، توب عليك', badge:'💀 فشل', badgeClass:'badge badge-fail', reactClass:'reaction fail', bodyClass:'score-fail', confetti:false };
+  if(score >= 95) return { emoji:'👑', text:'أسطورة! أنت فنان!', badge:'👑 فنان', badgeClass:'badge-gold', reactClass:'reaction gold', bodyClass:'score-gold', confetti:true };
+  if(score >= 80) return { emoji:'🔥', text:'كفو! شغل نظيف', badge:'🔥 محترف', badgeClass:'badge-gold', reactClass:'reaction gold', bodyClass:'score-gold', confetti:true };
+  if(score >= 65) return { emoji:'😎', text:'مو بطال، بس مقبول', badge:'😎 مقبول', badgeClass:'badge-silver', reactClass:'reaction silver', bodyClass:'score-silver', confetti:false };
+  if(score >= 50) return { emoji:'🙂', text:'خوي نص نص', badge:'🙂 نص نص', badgeClass:'badge-bronze', reactClass:'reaction bronze', bodyClass:'score-bronze', confetti:false };
+  if(score >= 30) return { emoji:'😐', text:'ياخي أنت خوي؟', badge:'😐 مش خوي', badgeClass:'badge-low', reactClass:'reaction low', bodyClass:'score-low', confetti:false };
+  return { emoji:'💀', text:'أبلع بلوك، توب عليك', badge:'💀 فشل', badgeClass:'badge-fail', reactClass:'reaction fail', bodyClass:'score-fail', confetti:false };
 }
 
-// ============ JSONBin ============
 async function fetchScores(){
   try{
     const res = await fetch(JSONBIN_URL + '/latest', { headers: { 'X-Master-Key': JSONBIN_API_KEY } });
-    if(!res.ok) throw new Error('fetch failed');
     const data = await res.json();
     return data.record.scores || [];
-  } catch(e){ console.log('JSONBin read error', e); return []; }
+  } catch(e){ return []; }
 }
 
 async function saveScoreToServer(name, score, badge){
@@ -303,13 +273,13 @@ async function saveScoreToServer(name, score, badge){
       body: JSON.stringify({ scores })
     });
     return true;
-  } catch(e){ console.log('JSONBin write error', e); return false; }
+  } catch(e){ return false; }
 }
 
 async function renderLeaderboard(containerId, filterQuizTitle){
   const container = document.getElementById(containerId);
   if(!container) return;
-  container.innerHTML = '<div class="loading">⏳ جاري تحميل الترتيب...</div>';
+  container.innerHTML = '<div class="loading">⏳ تحميل...</div>';
   let scores = await fetchScores();
   if(filterQuizTitle) scores = scores.filter(s => s.quizTitle === filterQuizTitle);
   if(scores.length === 0){ container.innerHTML = '<div class="emptyState">لسه محد جاوب!</div>'; return; }
@@ -318,18 +288,11 @@ async function renderLeaderboard(containerId, filterQuizTitle){
   scores.forEach((s, i) => {
     const row = document.createElement('div');
     row.className = 'playerRow' + (i === 0 ? ' rank1' : i === 1 ? ' rank2' : i === 2 ? ' rank3' : '');
-    row.innerHTML = `
-      <div class="rankNum">${i+1}</div>
-      <div class="playerInfo">
-        <div class="playerName">${s.name}</div>
-        <div class="playerScore">${s.score}/100 — ${s.badge}</div>
-      </div>
-    `;
+    row.innerHTML = '<div class="rankNum">' + (i+1) + '</div><div class="playerInfo"><div class="playerName">' + s.name + '</div><div class="playerScore">' + s.score + '/100 — ' + s.badge + '</div></div>';
     container.appendChild(row);
   });
 }
 
-// ============ بناء الأسئلة ============
 function buildQuestions(){
   const count = parseInt(document.getElementById('qCount').value);
   const container = document.getElementById('questionsContainer');
@@ -340,61 +303,28 @@ function buildQuestions(){
 function createQuestionBlock(num){
   const block = document.createElement('div');
   block.className = 'qBlock';
-  block.innerHTML = `
-    <span class="qNum">سؤال ${num}</span>
-    <button class="removeQ" onclick="this.parentElement.remove()">×</button>
-    <div class="field">
-      <label>السؤال</label>
-      <input type="text" class="q-input" placeholder="مثال: ما هو لوني المفضل؟">
-    </div>
-    <div class="optRow">
-      <input type="text" class="opt-input" placeholder="خيار 1">
-      <input type="text" class="opt-input" placeholder="خيار 2">
-      <input type="text" class="opt-input" placeholder="خيار 3">
-      <input type="text" class="opt-input" placeholder="خيار 4">
-    </div>
-    <div class="correctRow">
-      <span>الإجابة الصحيحة:</span>
-      <select class="correct-select">
-        <option value="0">خيار 1</option>
-        <option value="1">خيار 2</option>
-        <option value="2">خيار 3</option>
-        <option value="3">خيار 4</option>
-      </select>
-    </div>
-  `;
+  block.innerHTML = '<span class="qNum">سؤال ' + num + '</span><button class="removeQ" onclick="this.parentElement.remove()">×</button><div class="field"><label>السؤال</label><input type="text" class="q-input" placeholder="السؤال"></div><div class="optRow"><input type="text" class="opt-input" placeholder="خيار 1"><input type="text" class="opt-input" placeholder="خيار 2"><input type="text" class="opt-input" placeholder="خيار 3"><input type="text" class="opt-input" placeholder="خيار 4"></div><div class="correctRow"><span>الإجابة الصحيحة:</span><select class="correct-select"><option value="0">خيار 1</option><option value="1">خيار 2</option><option value="2">خيار 3</option><option value="3">خيار 4</option></select></div>';
   return block;
 }
 
-// ============ إنشاء الاختبار ============
 function generateQuiz(){
   const title = document.getElementById('quizTitle').value.trim() || 'اختبار الصداقة';
   const creator = document.getElementById('creatorName').value.trim() || 'شخص';
   const blocks = document.querySelectorAll('.qBlock');
-  if(blocks.length === 0){ alert('أضف أسئلة أولاً'); return; }
-
+  if(blocks.length === 0){ alert('أضف أسئلة'); return; }
   const questions = [];
   for(const block of blocks){
     const qText = block.querySelector('.q-input').value.trim();
     const opts = [...block.querySelectorAll('.opt-input')].map(i => i.value.trim());
     const correct = parseInt(block.querySelector('.correct-select').value);
     if(!qText){ alert('عبّي كل الأسئلة'); return; }
-    if(opts.filter(o => o).length < 2){ alert('كل سؤال يحتاج خيارين على الأقل'); return; }
+    if(opts.filter(o => o).length < 2){ alert('كل سؤال يحتاج خيارين'); return; }
     questions.push({ text: qText, options: opts.filter(o => o), correct: correct });
   }
-
   quiz = { title, creator, questions };
   const encoded = btoa(encodeURIComponent(JSON.stringify(quiz)));
-
-  // الرابط العادي (للصديق)
-  const url = location.origin + location.pathname + '?q=' + encoded;
-  document.getElementById('shareLink').value = url;
-
-  // حفظ رابط "نتائجي" في localStorage (لصاحب الاختبار)
-  const ownerLink = location.origin + location.pathname + '?owner=1&q=' + encoded;
-  localStorage.setItem('myOwnerLink', ownerLink);
-  localStorage.setItem('myQuizTitle', title);
-
+  document.getElementById('shareLink').value = location.origin + location.pathname + '?q=' + encoded;
+  localStorage.setItem('myOwnerLink', location.origin + location.pathname + '?owner=1&q=' + encoded);
   document.getElementById('creatorScreen').classList.add('hidden');
   document.getElementById('linkScreen').classList.remove('hidden');
 }
@@ -402,8 +332,172 @@ function generateQuiz(){
 function copyLink(){
   const input = document.getElementById('shareLink');
   input.select();
-  navigator.clipboard.writeText(input.value).then(() => alert('✅ تم نسخ الرابط!'));
+  navigator.clipboard.writeText(input.value);
+  alert('✅ تم النسخ!');
 }
 
 function previewQuiz(){
-  const encoded = btoa(encodeURIComponent(JSON.st
+  const encoded = btoa(encodeURIComponent(JSON.stringify(quiz)));
+  location.search = '?q=' + encoded;
+}
+
+function backToCreator(){
+  document.getElementById('linkScreen').classList.add('hidden');
+  document.getElementById('creatorScreen').classList.remove('hidden');
+}
+
+function startPlayerQuiz(){
+  document.getElementById('creatorScreen').classList.add('hidden');
+  document.getElementById('linkScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.add('hidden');
+  document.getElementById('landingScreen').classList.add('hidden');
+  document.getElementById('ownerResultsScreen').classList.add('hidden');
+  document.getElementById('playerScreen').classList.remove('hidden');
+  document.getElementById('playerQuizTitle').textContent = '💛 ' + quiz.title;
+  document.getElementById('playerInfo').textContent = 'من ' + quiz.creator;
+  answers = []; currentIndex = 0; selectedOption = null;
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q = quiz.questions[currentIndex];
+  document.getElementById('progress').textContent = 'السؤال ' + (currentIndex+1) + ' من ' + quiz.questions.length;
+  document.getElementById('qTitle').textContent = q.text;
+  const container = document.getElementById('optionsContainer');
+  container.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'optBtn';
+    btn.textContent = opt;
+    btn.onclick = () => {
+      document.querySelectorAll('.optBtn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedOption = i;
+      document.getElementById('nextBtn').disabled = false;
+      document.getElementById('nextBtn').textContent = (currentIndex === quiz.questions.length - 1) ? '🎉 اعرض النتيجة' : 'التالي';
+    };
+    container.appendChild(btn);
+  });
+  document.getElementById('nextBtn').disabled = true;
+  document.getElementById('nextBtn').textContent = 'اختر إجابة';
+}
+
+function submitAnswer(){
+  if(selectedOption === null) return;
+  answers.push(selectedOption);
+  currentIndex++;
+  if(currentIndex >= quiz.questions.length) showResult();
+  else { selectedOption = null; renderQuestion(); }
+}
+
+function showResult(){
+  document.getElementById('playerScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.remove('hidden');
+  let correctCount = 0;
+  quiz.questions.forEach((q, i) => { if(answers[i] === q.correct) correctCount++; });
+  const score = Math.round((correctCount / quiz.questions.length) * 100);
+  const r = getReaction(score);
+  document.body.className = r.bodyClass;
+  document.getElementById('bigScore').innerHTML = score + '<span>/100</span>';
+  document.getElementById('reactionBox').className = r.reactClass;
+  document.getElementById('reactEmoji').textContent = r.emoji;
+  document.getElementById('reactText').textContent = r.text;
+  const starCount = Math.round(score / 20);
+  document.getElementById('starsRow').textContent = '★'.repeat(starCount) + '☆'.repeat(5 - starCount);
+  const badge = document.getElementById('badgeBox');
+  badge.textContent = r.badge;
+  badge.className = r.badgeClass;
+  document.getElementById('statCorrect').textContent = correctCount;
+  document.getElementById('statWrong').textContent = quiz.questions.length - correctCount;
+  document.getElementById('statTotal').textContent = quiz.questions.length;
+  window._lastScore = score;
+  window._lastBadge = r.badge;
+  if(r.confetti) for(let i = 0; i < 50; i++) spawnConfetti();
+  renderLeaderboard('playerBoardContent');
+}
+
+function spawnConfetti(){
+  const colors = ['#fbbf24','#f59e0b','#ec4899','#8b5cf6','#3b82f6','#22c55e'];
+  for(let i = 0; i < 50; i++){
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.background = colors[Math.floor(Math.random()*colors.length)];
+    c.style.left = Math.random()*100 + 'vw';
+    c.style.animationDelay = Math.random()*0.5 + 's';
+    c.style.animationDuration = (1.5 + Math.random()*1.5) + 's';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 2500);
+  }
+}
+
+async function saveMyScore(){
+  const name = document.getElementById('playerNameInput').value.trim();
+  if(!name){ alert('اكتب اسمك'); return; }
+  document.getElementById('playerNameInput').disabled = true;
+  const success = await saveScoreToServer(name, window._lastScore, window._lastBadge);
+  if(success){ alert('✅ تم الحفظ!'); renderLeaderboard('playerBoardContent'); }
+  else { alert('❌ فشل'); document.getElementById('playerNameInput').disabled = false; }
+}
+
+function restartPlayer(){
+  document.body.className = '';
+  document.getElementById('resultScreen').classList.add('hidden');
+  startPlayerQuiz();
+}
+
+function showLanding(){
+  document.getElementById('creatorScreen').classList.add('hidden');
+  document.getElementById('linkScreen').classList.add('hidden');
+  document.getElementById('playerScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.add('hidden');
+  document.getElementById('ownerResultsScreen').classList.add('hidden');
+  document.getElementById('landingScreen').classList.remove('hidden');
+  const ownerLink = localStorage.getItem('myOwnerLink');
+  const btn = document.getElementById('ownerResultsBtn');
+  if(ownerLink) btn.classList.remove('hidden');
+  else btn.classList.add('hidden');
+}
+
+function goToCreator(){
+  document.getElementById('landingScreen').classList.add('hidden');
+  document.getElementById('creatorScreen').classList.remove('hidden');
+  buildQuestions();
+}
+
+function showMyResults(){
+  const ownerLink = localStorage.getItem('myOwnerLink');
+  if(!ownerLink){ alert('لسه ما سويت اختبار'); return; }
+  const params = new URLSearchParams(ownerLink.split('?')[1]);
+  const encoded = params.get('q');
+  try {
+    quiz = JSON.parse(decodeURIComponent(atob(encoded)));
+    document.getElementById('landingScreen').classList.add('hidden');
+    document.getElementById('ownerResultsScreen').classList.remove('hidden');
+    renderLeaderboard('ownerBoard', quiz.title);
+  } catch(e){ alert('خطأ'); }
+}
+
+(function init(){
+  const params = new URLSearchParams(location.search);
+  const encoded = params.get('q');
+  if(encoded){
+    try {
+      quiz = JSON.parse(decodeURIComponent(atob(encoded)));
+      const isOwner = params.get('owner') === '1';
+      if(isOwner){
+        document.getElementById('landingScreen').classList.add('hidden');
+        document.getElementById('ownerResultsScreen').classList.remove('hidden');
+        renderLeaderboard('ownerBoard', quiz.title);
+      } else {
+        startPlayerQuiz();
+      }
+    } catch(e){
+      showLanding();
+    }
+  } else {
+    showLanding();
+  }
+})();
+</script>
+</body>
+</html>
