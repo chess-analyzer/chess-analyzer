@@ -10,18 +10,20 @@ body{
   font-family:'Segoe UI',sans-serif;
   min-height:100vh;
   background:linear-gradient(160deg,#fff7ed 0%,#ffedd5 50%,#fed7aa 100%);
-  color:#431407;
-  display:flex;align-items:center;justify-content:center;
-  padding:20px 14px;
-  overflow-x:hidden;
+  color:#431407;padding:20px 14px;overflow-x:hidden;
+  transition:background .8s;
 }
-.container{width:100%;max-width:560px}
+body.score-gold{background:linear-gradient(160deg,#fef3c7,#fde68a,#fbbf24)}
+body.score-silver{background:linear-gradient(160deg,#f1f5f9,#e2e8f0,#cbd5e1)}
+body.score-bronze{background:linear-gradient(160deg,#ffedd5,#fed7aa,#fdba74)}
+body.score-low{background:linear-gradient(160deg,#fecaca,#fca5a5,#ef4444);color:#450a0a}
+body.score-fail{background:linear-gradient(160deg,#1e1b4b,#312e81,#4c1d95);color:#e0e7ff}
+
+.container{width:100%;max-width:560px;margin:0 auto;position:relative;z-index:1}
 .card{
-  background:#fff;
-  border-radius:22px;
-  padding:28px 22px;
+  background:#fff;border-radius:22px;padding:26px 20px;
   box-shadow:0 20px 50px rgba(180,83,9,.18);
-  border:2px solid #fed7aa;
+  border:2px solid #fed7aa;margin-bottom:16px;
 }
 h1{text-align:center;font-size:24px;color:#c2410c;margin-bottom:6px}
 .sub{text-align:center;font-size:13px;color:#9a3412;margin-bottom:20px;line-height:1.6}
@@ -30,10 +32,8 @@ label{display:block;font-size:13px;font-weight:bold;color:#7c2d12;margin-bottom:
 input,textarea,select{
   width:100%;padding:12px 14px;
   background:#fffbf5;border:2px solid #fed7aa;border-radius:12px;
-  color:#431407;font-size:14px;font-family:inherit;outline:none;transition:border .2s;
+  color:#431407;font-size:14px;font-family:inherit;outline:none;
 }
-input:focus,textarea:focus,select:focus{border-color:#f97316}
-textarea{resize:vertical;min-height:70px}
 .qBlock{
   background:#fff7ed;border:2px dashed #fdba74;
   border-radius:14px;padding:14px;margin-bottom:14px;position:relative;
@@ -50,97 +50,137 @@ textarea{resize:vertical;min-height:70px}
 }
 .optRow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .optRow input{padding:9px 10px;font-size:13px}
-.correctRow{
-  margin-top:8px;
-  display:flex;align-items:center;gap:8px;
-  font-size:12px;color:#7c2d12;
-}
+.correctRow{margin-top:8px;display:flex;align-items:center;gap:8px;font-size:12px;color:#7c2d12}
 .correctRow select{flex:1;padding:8px 10px;font-size:13px}
 .btn{
   width:100%;padding:14px;margin-top:10px;
   background:linear-gradient(135deg,#f97316,#ea580c);
   border:none;border-radius:12px;color:#fff;
   font-size:16px;font-weight:bold;cursor:pointer;font-family:inherit;
-  transition:transform .15s, box-shadow .15s;
   box-shadow:0 8px 20px rgba(234,88,12,.35);
 }
 .btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(234,88,12,.45)}
 .btn.ghost{background:#fff;color:#c2410c;border:2px solid #fdba74;box-shadow:none}
-.btn.ghost:hover{background:#fff7ed;box-shadow:none}
 .hidden{display:none}
-
 .progress{text-align:center;font-size:13px;color:#9a3412;margin-bottom:10px;font-weight:bold}
 .qTitle{font-size:18px;font-weight:bold;color:#7c2d12;text-align:center;margin:10px 0 16px}
 .optBtn{
   width:100%;padding:14px;margin-bottom:10px;
   background:#fffbf5;border:2px solid #fdba74;border-radius:12px;
   color:#431407;font-size:15px;font-family:inherit;cursor:pointer;
-  transition:all .15s;text-align:right;
+  text-align:right;
 }
 .optBtn:hover{border-color:#f97316;background:#fff7ed;transform:translateX(-4px)}
 .optBtn.selected{background:#fed7aa;border-color:#f97316;font-weight:bold}
-
-/* النتيجة */
-.resultBox{text-align:center}
+.resultBox{text-align:center;padding:10px 0}
 .bigScore{
-  font-size:64px;font-weight:900;
-  background:linear-gradient(135deg,#f97316,#ea580c,#dc2626);
-  -webkit-background-clip:text;background-clip:text;
-  -webkit-text-fill-color:transparent;
-  line-height:1;
+  font-size:70px;font-weight:900;line-height:1;
+  animation:scorePop .6s cubic-bezier(.3,1.5,.5,1);
 }
-.bigScore span{font-size:24px;color:#9a3412;-webkit-text-fill-color:#9a3412}
-.badge{
-  display:inline-block;margin:10px 0;padding:8px 18px;
-  border-radius:20px;font-size:14px;font-weight:bold;
+@keyframes scorePop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.bigScore span{font-size:26px;opacity:.7}
+.reaction{
+  text-align:center;padding:20px 16px;
+  border-radius:20px;margin:14px 0;
+  animation:reactionIn .8s cubic-bezier(.3,1.4,.5,1);
 }
+@keyframes reactionIn{from{transform:scale(.5) rotate(-10deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.reaction.gold{background:linear-gradient(135deg,#fef3c7,#fde68a);border:3px solid #fbbf24;box-shadow:0 20px 60px rgba(251,191,36,.5)}
+.reaction.gold .reactEmoji{font-size:70px;display:block;animation:spin 2s linear infinite}
+@keyframes spin{100%{transform:rotate(360deg)}}
+.reaction.gold .reactText{font-size:26px;font-weight:900;color:#92400e;margin-top:8px}
+.reaction.silver{background:linear-gradient(135deg,#f1f5f9,#e2e8f0);border:3px solid #94a3b8;box-shadow:0 20px 60px rgba(148,163,184,.5)}
+.reaction.silver .reactEmoji{font-size:64px;display:block;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+.reaction.silver .reactText{font-size:22px;font-weight:900;color:#475569;margin-top:8px}
+.reaction.bronze{background:linear-gradient(135deg,#ffedd5,#fed7aa);border:3px solid #fb923c;box-shadow:0 20px 60px rgba(251,146,60,.5)}
+.reaction.bronze .reactEmoji{font-size:60px;display:block;animation:shake 1.5s ease-in-out infinite}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+.reaction.bronze .reactText{font-size:20px;font-weight:900;color:#9a3412;margin-top:8px}
+.reaction.low{background:linear-gradient(135deg,#fecaca,#f87171);border:3px solid #dc2626;box-shadow:0 20px 60px rgba(220,38,38,.5);animation:reactionIn .8s cubic-bezier(.3,1.4,.5,1), angryShake .5s ease-in-out 1s infinite}
+@keyframes angryShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.reaction.low .reactEmoji{font-size:64px;display:block;animation:fire 1s ease-in-out infinite}
+@keyframes fire{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.1)}}
+.reaction.low .reactText{font-size:22px;font-weight:900;color:#7f1d1d;margin-top:8px}
+.reaction.fail{background:linear-gradient(135deg,#1e1b4b,#312e81);border:3px solid #7c3aed;box-shadow:0 20px 60px rgba(124,58,237,.6);animation:reactionIn .8s cubic-bezier(.3,1.4,.5,1), floatDark 3s ease-in-out infinite}
+@keyframes floatDark{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.reaction.fail .reactEmoji{font-size:70px;display:block;animation:floatDark 2s ease-in-out infinite}
+.reaction.fail .reactText{font-size:22px;font-weight:900;color:#e0e7ff;margin-top:8px}
+.badge{display:inline-block;margin:8px 0;padding:8px 18px;border-radius:20px;font-size:14px;font-weight:bold}
 .badge-gold{background:#fef3c7;color:#92400e;border:2px solid #fbbf24}
 .badge-silver{background:#f1f5f9;color:#475569;border:2px solid #cbd5e1}
 .badge-bronze{background:#ffedd5;color:#9a3412;border:2px solid #fdba74}
 .badge-low{background:#fee2e2;color:#991b1b;border:2px solid #fca5a5}
-.message{
-  font-size:15px;color:#7c2d12;line-height:1.8;
-  margin:14px 0;padding:14px;
-  background:#fff7ed;border-radius:12px;border:1px dashed #fdba74;
+.badge-fail{background:#ede9fe;color:#5b21b6;border:2px solid #a78bfa}
+.stars{text-align:center;font-size:32px;margin:6px 0;letter-spacing:4px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.statBox{background:#fff7ed;border:2px solid #fed7aa;border-radius:12px;padding:10px 6px;text-align:center}
+.statNum{font-size:18px;font-weight:bold;color:#c2410c}
+.statLabel{font-size:10px;color:#9a3412;margin-top:2px}
+.board{background:#fff7ed;border:2px solid #fdba74;border-radius:16px;padding:14px;margin-top:16px}
+.board h3{color:#c2410c;font-size:16px;margin-bottom:12px;text-align:center}
+.playerRow{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:8px;background:#fff;border:2px solid #fed7aa;border-radius:12px}
+.playerRow.rank1{border-color:#fbbf24;background:linear-gradient(135deg,#fffbeb,#fef3c7)}
+.playerRow.rank2{border-color:#cbd5e1;background:#f8fafc}
+.playerRow.rank3{border-color:#fdba74;background:#ffedd5}
+.rankNum{width:28px;height:28px;border-radius:50%;background:#fdba74;color:#7c2d12;font-weight:bold;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.playerRow.rank1 .rankNum{background:#fbbf24;color:#78350f}
+.playerRow.rank2 .rankNum{background:#cbd5e1;color:#1e293b}
+.playerRow.rank3 .rankNum{background:#fdba74;color:#7c2d12}
+.playerInfo{flex:1}
+.playerName{font-weight:bold;color:#431407;font-size:14px}
+.playerScore{font-size:13px;color:#9a3412}
+.emptyState{text-align:center;padding:20px;color:#9a3412;font-size:13px}
+.loading{text-align:center;color:#9a3412;font-size:13px;padding:14px}
+.confetti{position:fixed;width:10px;height:14px;pointer-events:none;z-index:100;animation:confettiFall 2s linear forwards}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+
+/* زرار الصفحة الرئيسية */
+.homeBtn{
+  display:block;margin:20px auto 0;
+  padding:12px 24px;
+  background:linear-gradient(135deg,#f97316,#ea580c);
+  border:none;border-radius:12px;color:#fff;
+  font-size:15px;font-weight:bold;cursor:pointer;font-family:inherit;
+  box-shadow:0 8px 20px rgba(234,88,12,.35);
 }
-.answerItem{
-  text-align:right;padding:10px 12px;margin-bottom:8px;
-  border-radius:10px;font-size:13px;
+.homeBtn:hover{transform:translateY(-2px)}
+
+/* بطاقة "سوّ اختبارك" */
+.tryOwnBtn{
+  width:100%;padding:18px;margin-top:16px;
+  background:linear-gradient(135deg,#3b82f6,#2563eb);
+  border:none;border-radius:14px;color:#fff;
+  font-size:17px;font-weight:bold;cursor:pointer;font-family:inherit;
+  box-shadow:0 12px 30px rgba(59,130,246,.5);
+  transition:transform .15s;
 }
-.answerItem.correct{background:#dcfce7;border-right:4px solid #22c55e}
-.answerItem.wrong{background:#fee2e2;border-right:4px solid #ef4444}
-.answerItem b{color:#431407}
-.answerItem small{display:block;color:#7c2d12;margin-top:4px}
-.stars{text-align:center;font-size:32px;margin:8px 0;letter-spacing:4px}
-.shareBox{
-  display:flex;gap:8px;margin-top:14px;
-}
-.shareBox .btn{flex:1}
+.tryOwnBtn:hover{transform:translateY(-3px) scale(1.02)}
 </style>
 </head>
 <body>
 <div class="container">
 
-  <!-- ====== شاشة إنشاء الاختبار ====== -->
-  <div class="card" id="creatorScreen">
+  <!-- ====== شاشة "سوّ اختبار خاص" (الزائر الجديد) ====== -->
+  <div class="card hidden" id="landingScreen">
     <h1>💛 اختبار الصداقة</h1>
-    <p class="sub">اكتب أسئلة اختبار الصداقة، والصديق يجاوب، ويطلع له تقرير كامل</p>
+    <p class="sub">سوّي اختبار صداقتك الخاص، شارك الرابط مع أصحابك، وشوف مين أفضل صديق</p>
+    <button class="tryOwnBtn" onclick="goToCreator()">✏️ سوّ اختبارك الخاص</button>
+    <button class="homeBtn" onclick="showMyResults()" id="ownerResultsBtn" style="display:none">🏆 شوف نتائجي</button>
+  </div>
 
+  <!-- ====== شاشة إنشاء الاختبار ====== -->
+  <div class="card hidden" id="creatorScreen">
+    <h1>💛 اختبار الصداقة</h1>
+    <p class="sub">اكتب أسئلة اختبار الصداقة، والصديق يجاوب، وتشوف ترتيبكم</p>
     <div class="field">
-      <label>اسم الاختبار (مثال: هل أنت صديق حقيقي؟)</label>
-      <input type="text" id="quizTitle" placeholder="اختبار الصداقة">
+      <label>اسم الاختبار</label>
+      <input type="text" id="quizTitle" placeholder="اختبار الصداقة" value="هل أنت صديق حقيقي؟">
     </div>
-
     <div class="field">
       <label>اسمك</label>
       <input type="text" id="creatorName" placeholder="اسمك">
     </div>
-
-    <div class="field">
-      <label>اسم الصديق (اختياري)</label>
-      <input type="text" id="friendName" placeholder="اسم الصديق">
-    </div>
-
     <div class="field">
       <label>عدد الأسئلة</label>
       <select id="qCount" onchange="buildQuestions()">
@@ -152,18 +192,17 @@ textarea{resize:vertical;min-height:70px}
         <option value="10">10 أسئلة</option>
       </select>
     </div>
-
     <div id="questionsContainer"></div>
-
     <button class="btn" onclick="generateQuiz()">🎁 إنشاء الاختبار</button>
+    <button class="btn ghost" onclick="showLanding()">↩️ رجوع</button>
   </div>
 
-  <!-- ====== شاشة رابط المشاركة ====== -->
+  <!-- ====== شاشة رابط المشاركة (للصديق فقط) ====== -->
   <div class="card hidden" id="linkScreen">
     <h1>✅ الاختبار جاهز!</h1>
-    <p class="sub">انسخ الرابط وأرسله لصديقك، أو شاركه مباشرة</p>
+    <p class="sub">انسخ الرابط وأرسله لصديقك</p>
     <div class="field">
-      <label>الرابط</label>
+      <label>رابط الصديق</label>
       <input type="text" id="shareLink" readonly onclick="this.select()">
     </div>
     <button class="btn" onclick="copyLink()">📋 نسخ الرابط</button>
@@ -171,7 +210,17 @@ textarea{resize:vertical;min-height:70px}
     <button class="btn ghost" onclick="backToCreator()">↩️ رجوع</button>
   </div>
 
-  <!-- ====== شاشة الصديق (الإجابة) ====== -->
+  <!-- ====== شاشة "نتائجي" (صاحب الاختبار فقط) ====== -->
+  <div class="card hidden" id="ownerResultsScreen">
+    <h1>🏆 نتائج اختباري</h1>
+    <p class="sub">كل الناس اللي جاوبوا على اختباري</p>
+    <div class="board" id="ownerBoard">
+      <div class="loading">⏳ جاري تحميل الترتيب...</div>
+    </div>
+    <button class="btn ghost" onclick="showLanding()">↩️ رجوع</button>
+  </div>
+
+  <!-- ====== شاشة الصديق ====== -->
   <div class="card hidden" id="playerScreen">
     <h1 id="playerQuizTitle">💛 اختبار الصداقة</h1>
     <p class="sub" id="playerInfo"></p>
@@ -187,12 +236,26 @@ textarea{resize:vertical;min-height:70px}
       <h1 id="resultTitle">نتيجتك</h1>
       <div class="bigScore" id="bigScore">0<span>/100</span></div>
       <div class="stars" id="starsRow"></div>
+      <div class="reaction" id="reactionBox">
+        <span class="reactEmoji" id="reactEmoji">🏆</span>
+        <div class="reactText" id="reactText">نتيجتك!</div>
+      </div>
       <div class="badge" id="badgeBox"></div>
-      <div class="message" id="resultMessage"></div>
-      <div id="answersBreakdown"></div>
-      <div class="shareBox">
-        <button class="btn" onclick="copyResult()">📋 نسخ النتيجة</button>
-        <button class="btn ghost" onclick="restartPlayer()">🔄 إعادة</button>
+      <div class="stats">
+        <div class="statBox"><div class="statNum" id="statCorrect">0</div><div class="statLabel">إجابات صحيحة</div></div>
+        <div class="statBox"><div class="statNum" id="statWrong">0</div><div class="statLabel">إجابات خاطئة</div></div>
+        <div class="statBox"><div class="statNum" id="statTotal">0</div><div class="statLabel">الإجمالي</div></div>
+      </div>
+      <div class="field" style="margin-top:16px">
+        <label>اسمك (للدخول في الترتيب)</label>
+        <input type="text" id="playerNameInput" placeholder="اكتب اسمك">
+      </div>
+      <button class="btn" onclick="saveMyScore()">💾 حفظ نتيجتي في الترتيب</button>
+      <button class="btn ghost" onclick="restartPlayer()">🔄 إعادة الاختبار</button>
+      <button class="tryOwnBtn" onclick="goToCreator()">✏️ سوّ اختبارك الخاص</button>
+      <div class="board" id="playerBoard" style="margin-top:16px">
+        <h3>🏆 ترتيب الأصدقاء</h3>
+        <div id="playerBoardContent"><div class="loading">⏳</div></div>
       </div>
     </div>
   </div>
@@ -200,21 +263,78 @@ textarea{resize:vertical;min-height:70px}
 </div>
 
 <script>
-// ============ البيانات ============
+const JSONBIN_API_KEY = '$2a$10$YDEOcA67j602CYOM6iLgsOnuTdUIti6YIm3Ts/ZJ70nnINnIyiFW';
+const JSONBIN_BIN_ID = '6b241dca26847e55ce60b72e';
+const JSONBIN_URL = 'https://api.jsonbin.io/v3/b/' + JSONBIN_BIN_ID;
+
 let quiz = null;
 let answers = [];
 let currentIndex = 0;
 let selectedOption = null;
+let isOwner = false;
 
-// ============ بناء الأسئلة في الإنشاء ============
+// ============ ردود الفعل ============
+function getReaction(score){
+  if(score >= 95) return { emoji:'👑', text:'أسطورة! أنت فنان!', badge:'👑 فنان', badgeClass:'badge badge-gold', reactClass:'reaction gold', bodyClass:'score-gold', confetti:true };
+  if(score >= 80) return { emoji:'🔥', text:'كفو! شغل نظيف', badge:'🔥 محترف', badgeClass:'badge badge-gold', reactClass:'reaction gold', bodyClass:'score-gold', confetti:true };
+  if(score >= 65) return { emoji:'😎', text:'مو بطال، بس مقبول', badge:'😎 مقبول', badgeClass:'badge badge-silver', reactClass:'reaction silver', bodyClass:'score-silver', confetti:false };
+  if(score >= 50) return { emoji:'🙂', text:'خوي نص نص', badge:'🙂 نص نص', badgeClass:'badge badge-bronze', reactClass:'reaction bronze', bodyClass:'score-bronze', confetti:false };
+  if(score >= 30) return { emoji:'😐', text:'ياخي أنت خوي؟', badge:'😐 مش خوي', badgeClass:'badge badge-low', reactClass:'reaction low', bodyClass:'score-low', confetti:false };
+  return { emoji:'💀', text:'أبلع بلوك، توب عليك', badge:'💀 فشل', badgeClass:'badge badge-fail', reactClass:'reaction fail', bodyClass:'score-fail', confetti:false };
+}
+
+// ============ JSONBin ============
+async function fetchScores(){
+  try{
+    const res = await fetch(JSONBIN_URL + '/latest', { headers: { 'X-Master-Key': JSONBIN_API_KEY } });
+    if(!res.ok) throw new Error('fetch failed');
+    const data = await res.json();
+    return data.record.scores || [];
+  } catch(e){ console.log('JSONBin read error', e); return []; }
+}
+
+async function saveScoreToServer(name, score, badge){
+  try{
+    const scores = await fetchScores();
+    scores.push({ name, score, badge, quizTitle: quiz.title, ts: Date.now() });
+    await fetch(JSONBIN_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Master-Key': JSONBIN_API_KEY },
+      body: JSON.stringify({ scores })
+    });
+    return true;
+  } catch(e){ console.log('JSONBin write error', e); return false; }
+}
+
+async function renderLeaderboard(containerId, filterQuizTitle){
+  const container = document.getElementById(containerId);
+  if(!container) return;
+  container.innerHTML = '<div class="loading">⏳ جاري تحميل الترتيب...</div>';
+  let scores = await fetchScores();
+  if(filterQuizTitle) scores = scores.filter(s => s.quizTitle === filterQuizTitle);
+  if(scores.length === 0){ container.innerHTML = '<div class="emptyState">لسه محد جاوب!</div>'; return; }
+  scores.sort((a, b) => b.score - a.score);
+  container.innerHTML = '';
+  scores.forEach((s, i) => {
+    const row = document.createElement('div');
+    row.className = 'playerRow' + (i === 0 ? ' rank1' : i === 1 ? ' rank2' : i === 2 ? ' rank3' : '');
+    row.innerHTML = `
+      <div class="rankNum">${i+1}</div>
+      <div class="playerInfo">
+        <div class="playerName">${s.name}</div>
+        <div class="playerScore">${s.score}/100 — ${s.badge}</div>
+      </div>
+    `;
+    container.appendChild(row);
+  });
+}
+
+// ============ بناء الأسئلة ============
 function buildQuestions(){
   const count = parseInt(document.getElementById('qCount').value);
   const container = document.getElementById('questionsContainer');
   container.innerHTML = '';
-
-  for(let i = 0; i < count; i++){
-    container.appendChild(createQuestionBlock(i+1));
-  }
+  for(let i = 0; i < count; i++) container.appendChild(createQuestionBlock(i+1));
 }
 
 function createQuestionBlock(num){
@@ -222,7 +342,7 @@ function createQuestionBlock(num){
   block.className = 'qBlock';
   block.innerHTML = `
     <span class="qNum">سؤال ${num}</span>
-    <button class="removeQ" onclick="this.parentElement.remove()" title="حذف">×</button>
+    <button class="removeQ" onclick="this.parentElement.remove()">×</button>
     <div class="field">
       <label>السؤال</label>
       <input type="text" class="q-input" placeholder="مثال: ما هو لوني المفضل؟">
@@ -250,47 +370,30 @@ function createQuestionBlock(num){
 function generateQuiz(){
   const title = document.getElementById('quizTitle').value.trim() || 'اختبار الصداقة';
   const creator = document.getElementById('creatorName').value.trim() || 'شخص';
-  const friend = document.getElementById('friendName').value.trim() || '';
-
   const blocks = document.querySelectorAll('.qBlock');
-  if(blocks.length === 0){
-    alert('أضف أسئلة أولاً');
-    return;
-  }
+  if(blocks.length === 0){ alert('أضف أسئلة أولاً'); return; }
 
   const questions = [];
   for(const block of blocks){
     const qText = block.querySelector('.q-input').value.trim();
     const opts = [...block.querySelectorAll('.opt-input')].map(i => i.value.trim());
     const correct = parseInt(block.querySelector('.correct-select').value);
-
-    if(!qText){
-      alert('عبّي كل الأسئلة');
-      return;
-    }
-    const filledOpts = opts.filter(o => o);
-    if(filledOpts.length < 2){
-      alert('كل سؤال يحتاج خيارين على الأقل');
-      return;
-    }
-    if(!opts[correct]){
-      alert('الإجابة الصحيحة يجب أن تكون خياراً معبّأ');
-      return;
-    }
-
-    questions.push({
-      text: qText,
-      options: opts.filter(o => o),
-      correct: correct
-    });
+    if(!qText){ alert('عبّي كل الأسئلة'); return; }
+    if(opts.filter(o => o).length < 2){ alert('كل سؤال يحتاج خيارين على الأقل'); return; }
+    questions.push({ text: qText, options: opts.filter(o => o), correct: correct });
   }
 
-  quiz = { title, creator, friend, questions };
-
-  // تشفير البيانات في الرابط (Base64)
+  quiz = { title, creator, questions };
   const encoded = btoa(encodeURIComponent(JSON.stringify(quiz)));
+
+  // الرابط العادي (للصديق)
   const url = location.origin + location.pathname + '?q=' + encoded;
   document.getElementById('shareLink').value = url;
+
+  // حفظ رابط "نتائجي" في localStorage (لصاحب الاختبار)
+  const ownerLink = location.origin + location.pathname + '?owner=1&q=' + encoded;
+  localStorage.setItem('myOwnerLink', ownerLink);
+  localStorage.setItem('myQuizTitle', title);
 
   document.getElementById('creatorScreen').classList.add('hidden');
   document.getElementById('linkScreen').classList.remove('hidden');
@@ -299,178 +402,8 @@ function generateQuiz(){
 function copyLink(){
   const input = document.getElementById('shareLink');
   input.select();
-  navigator.clipboard.writeText(input.value).then(() => {
-    alert('✅ تم نسخ الرابط!');
-  }).catch(() => {
-    document.execCommand('copy');
-    alert('✅ تم نسخ الرابط!');
-  });
+  navigator.clipboard.writeText(input.value).then(() => alert('✅ تم نسخ الرابط!'));
 }
 
 function previewQuiz(){
-  const encoded = btoa(encodeURIComponent(JSON.stringify(quiz)));
-  location.search = '?q=' + encoded;
-}
-
-function backToCreator(){
-  document.getElementById('linkScreen').classList.add('hidden');
-  document.getElementById('creatorScreen').classList.remove('hidden');
-}
-
-// ============ شاشة الصديق ============
-function loadQuizFromURL(){
-  const params = new URLSearchParams(location.search);
-  const encoded = params.get('q');
-  if(!encoded) return false;
-
-  try {
-    quiz = JSON.parse(decodeURIComponent(atob(encoded)));
-    return true;
-  } catch(e){
-    alert('الرابط غير صالح');
-    return false;
-  }
-}
-
-function startPlayerQuiz(){
-  document.getElementById('creatorScreen').classList.add('hidden');
-  document.getElementById('linkScreen').classList.add('hidden');
-  document.getElementById('resultScreen').classList.add('hidden');
-  document.getElementById('playerScreen').classList.remove('hidden');
-
-  document.getElementById('playerQuizTitle').textContent = '💛 ' + quiz.title;
-  let info = `من ${quiz.creator}`;
-  if(quiz.friend) info += ` — إلى ${quiz.friend}`;
-  document.getElementById('playerInfo').textContent = info;
-
-  answers = [];
-  currentIndex = 0;
-  selectedOption = null;
-  renderQuestion();
-}
-
-function renderQuestion(){
-  const q = quiz.questions[currentIndex];
-  document.getElementById('progress').textContent = `السؤال ${currentIndex+1} من ${quiz.questions.length}`;
-  document.getElementById('qTitle').textContent = q.text;
-
-  const container = document.getElementById('optionsContainer');
-  container.innerHTML = '';
-  q.options.forEach((opt, i) => {
-    const btn = document.createElement('button');
-    btn.className = 'optBtn';
-    btn.textContent = opt;
-    btn.onclick = () => {
-      document.querySelectorAll('.optBtn').forEach(b => b.classList.remove('selected'));
-      btn.classList.add('selected');
-      selectedOption = i;
-      document.getElementById('nextBtn').disabled = false;
-      document.getElementById('nextBtn').textContent = (currentIndex === quiz.questions.length - 1) ? '🎉 اعرض النتيجة' : 'التالي';
-    };
-    container.appendChild(btn);
-  });
-
-  document.getElementById('nextBtn').disabled = true;
-  document.getElementById('nextBtn').textContent = 'اختر إجابة';
-}
-
-function submitAnswer(){
-  if(selectedOption === null) return;
-
-  answers.push(selectedOption);
-  currentIndex++;
-
-  if(currentIndex >= quiz.questions.length){
-    showResult();
-  } else {
-    selectedOption = null;
-    renderQuestion();
-  }
-}
-
-// ============ النتيجة ============
-function showResult(){
-  document.getElementById('playerScreen').classList.add('hidden');
-  document.getElementById('resultScreen').classList.remove('hidden');
-
-  let correctCount = 0;
-  quiz.questions.forEach((q, i) => {
-    if(answers[i] === q.correct) correctCount++;
-  });
-
-  const score = Math.round((correctCount / quiz.questions.length) * 100);
-  document.getElementById('bigScore').innerHTML = score + '<span>/100</span>';
-
-  // النجوم
-  const starCount = Math.round(score / 20);
-  document.getElementById('starsRow').textContent = '★'.repeat(starCount) + '☆'.repeat(5 - starCount);
-
-  // الشارة
-  const badge = document.getElementById('badgeBox');
-  let badgeText, badgeClass, message;
-  if(score >= 90){
-    badgeText = '💛 صديق حقيقي';
-    badgeClass = 'badge badge-gold';
-    message = `يا ${quiz.friend || 'صديقي'}، أنت صديق حقيقي! ${quiz.creator} يعرفك منيح، وأنت تعرف ${quiz.creator} أكثر. الصداقة الحقيقية نادرة، وأنت تمتلكها. 💛`;
-  } else if(score >= 70){
-    badgeText = '⭐ صديق مقرّب';
-    badgeClass = 'badge badge-silver';
-    message = `يا ${quiz.friend || 'صديقي'}، أنت قريب جداً من ${quiz.creator}. تعرفك كثير، لكن في تفاصيل صغيرة بعد بتقدر تتعرف أكثر.`;
-  } else if(score >= 50){
-    badgeText = '🌱 صديق جيد';
-    badgeClass = 'badge badge-bronze';
-    message = `يا ${quiz.friend || 'صديقي'}، تعرف ${quiz.creator} بشكل جيد، لكن في مجال تقرب أكثر. الصداقة تتحسن بالوقت والاهتمام.`;
-  } else {
-    badgeText = '😅 محتاج تعرّف أكثر';
-    badgeClass = 'badge badge-low';
-    message = `يا ${quiz.friend || 'صديقي'}، واضح إنه لسه في مجال تتعرف على ${quiz.creator} أكثر. الجيد إنك بدأت!`;
-  }
-  badge.textContent = badgeText;
-  badge.className = badgeClass;
-
-  document.getElementById('resultMessage').textContent = message;
-
-  // تفصيل الإجابات
-  const breakdown = document.getElementById('answersBreakdown');
-  breakdown.innerHTML = '<h3 style="color:#c2410c;margin:14px 0 8px;font-size:15px">📋 مراجعة إجاباتك</h3>';
-  quiz.questions.forEach((q, i) => {
-    const correct = answers[i] === q.correct;
-    const item = document.createElement('div');
-    item.className = 'answerItem ' + (correct ? 'correct' : 'wrong');
-    item.innerHTML = `
-      <b>${i+1}. ${q.text}</b>
-      <small>إجابتك: ${answers[i] !== undefined ? q.options[answers[i]] : 'لم تجب'}</small>
-      ${!correct ? `<small style="color:#dc2626">الإجابة الصحيحة: ${q.options[q.correct]}</small>` : ''}
-    `;
-    breakdown.appendChild(item);
-  });
-
-  window._lastScore = score;
-  window._lastBadge = badgeText;
-}
-
-function copyResult(){
-  const text = `نتيجتي في "${quiz.title}": ${window._lastScore}/100 — ${window._lastBadge}`;
-  navigator.clipboard.writeText(text).then(() => {
-    alert('✅ تم نسخ النتيجة!');
-  }).catch(() => {
-    alert(text);
-  });
-}
-
-function restartPlayer(){
-  document.getElementById('resultScreen').classList.add('hidden');
-  startPlayerQuiz();
-}
-
-// ============ التهيئة ============
-(function init(){
-  if(loadQuizFromURL()){
-    startPlayerQuiz();
-  } else {
-    buildQuestions();
-  }
-})();
-</script>
-</body>
-</html>
+  const encoded = btoa(encodeURIComponent(JSON.st
