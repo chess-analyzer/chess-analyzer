@@ -45,7 +45,8 @@ button:disabled{background:#3d3654;color:#888}
 <div id="results"></div>
 <script src="https://cdn.jsdelivr.net/npm/chess.js@0.10.3/chess.min.js"></script>
 <script>
-let moves=[],idx=0,timer=null,engine=null;
+let moves=[],idx=0,timer=null;
+let engine=null,engineReady=false,currentResolve=null,currentFen=null,currentScore=0;
 const pieceMap={p:'♟',n:'♞',b:'♝',r:'♜',q:'♛',k:'♚'};
 const vals={p:100,n:320,b:330,r:500,q:900,k:0};
 function drawBoard(fen){
@@ -67,7 +68,7 @@ if(vals[ch.toLowerCase()]!==undefined&&(white?ch===ch.toUpperCase():ch!==ch.toUp
 }
 const winPct=cp=>50+50*(2/(1+Math.exp(-0.00368208*Math.max(-1500,Math.min(1500,cp))))-1);
 const moveAccuracy=diff=>Math.max(0,Math.min(100,103.1668*Math.exp(-0.04354*diff)-3.1669));
-const evalText=v=>Math.abs(v)>=9000?(v>0?'M':'-M'):(v>=0?'+':'')+(v/100).toFixed(2);
+const evalText=v=>Math.abs(v)>=9000?(v>0?'M':'-M')+Math.max(1,10000-Math.abs(v)):(v>=0?'+':'')+(v/100).toFixed(2);
 function classify(winLoss,isSacrifice,evalAfter,isWhite){
 const notLosing=isWhite?evalAfter>-150:evalAfter<150;
 if(isSacrifice&&winLoss<2&&notLosing)return'brilliant';
@@ -88,22 +89,41 @@ function step(d){pause();showMove(idx+d);}
 function play(){pause();timer=setInterval(()=>idx>=moves.length-1?pause():showMove(idx+1),700);}
 function pause(){clearInterval(timer);}
 function initEngine(){
-return new Promise((res,rej)=>{
-const code=`importScripts('https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/stockfish.js');`;
-engine=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})));
-engine.onmessage=e=>{if(String(e.data).includes('uciok'))res();};
-engine.onerror=rej;engine.postMessage('uci');
-setTimeout(()=>rej(new Error('timeout')),20000);
+return new Promise((resolve,reject)=>{
+engine=new Worker('./stockfish.js');
+engine.onmessage=e=>{
+const l=String(e.data);
+if(l.includes('uciok')){
+engine.postMessage('setoption name Threads value 1');
+engine.postMessage('setoption name Hash value 16');
+engine.postMessage('isready');
+return;
+}
+if(l.includes('readyok')){
+if(!engineReady){engineReady=true;resolve();}
+return;
+}
+if(!currentResolve)return;
+const m=l.match(/score (cp|mate) (-?\d+)/);
+if(m&&l.startsWith('info')){
+let v=+m[2];
+if(m[1]==='mate')v=v>0?10000-v:v<0?-10000-v:-10000;
+if(currentFen.split(' ')[1]==='b')v=-v;
+currentScore=v;
+}
+if(l.startsWith('bestmove')){
+const r=currentResolve;currentResolve=null;r(currentScore);
+}
+};
+engine.onerror=reject;
+engine.postMessage('uci');
+setTimeout(()=>{if(!engineReady)reject(new Error('engine timeout'));},30000);
 });
 }
 function evaluate(fen){
 return new Promise(resolve=>{
-let score=0;
-engine.onmessage=e=>{
-const l=String(e.data),m=l.match(/score (cp|mate) (-?\d+)/);
-if(m){let v=+m[2];if(m[1]==='mate')v=v>0?10000:-10000;if(fen.split(' ')[1]==='b')v=-v;score=v;}
-if(l.startsWith('bestmove'))resolve(score);
-};
+currentFen=fen;currentScore=0;currentResolve=resolve;
+engine.postMessage('stop');
 engine.postMessage('position fen '+fen);
 engine.postMessage('go depth 14');
 });
@@ -124,7 +144,10 @@ d.innerHTML=`<span>${Math.floor(i/2)+1}${i%2?'...':'.'} ${m.move}</span><span>�
 d.onclick=()=>{pause();showMove(i);};results.appendChild(d);return d;
 });
 drawBoard(fens[0]);
+try{
 if(!engine){status.textContent='⏳ تحميل المحرك...';await initEngine();}
+}catch(err){status.textContent='❌ فشل تحميل المحرك: '+err.message;document.getElementById('btn').disabled=false;return;}
+engine.postMessage('ucinewgame');
 const evals=[];
 for(let i=0;i<fens.length;i++){
 status.textContent=`⏳ تحليل ${i}/${fens.length-1}...`;
