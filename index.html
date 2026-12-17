@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>محلل الشطرنج</title>
+<title>Chess Analyzer</title>
 <style>
 body{font-family:sans-serif;max-width:800px;margin:15px auto;padding:0 12px;background:#1e1e2f;color:#f0f0f5}
 h1{text-align:center;color:#4fc3f7;font-size:22px}
-textarea{width:100%;height:120px;padding:10px;font-size:13px;background:#2b2b40;color:#fff;border:2px solid #4fc3f7;border-radius:8px;box-sizing:border-box}
+textarea{width:100%;height:140px;padding:10px;font-size:13px;background:#2b2b40;color:#fff;border:2px solid #4fc3f7;border-radius:8px;box-sizing:border-box}
 button{padding:12px 18px;font-size:15px;background:#00c853;color:#fff;border:none;border-radius:8px;cursor:pointer;margin-top:8px}
 button:disabled{background:#555}
-#status{text-align:center;margin:8px 0;color:#b0bec5;font-size:14px}
+#status{text-align:center;margin:10px 0;color:#b0bec5;font-size:14px}
 .move{padding:10px;margin:4px 0;border-radius:6px;display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#fff}
 .blunder{background:#b71c1c;border-right:4px solid #ff5252}
 .mistake{background:#e65100;border-right:4px solid #ff9800}
@@ -23,9 +23,9 @@ button:disabled{background:#555}
 </style>
 </head>
 <body>
-<h1>♟️ محلل مباريات Chess.com</h1>
-<textarea id="pgn" placeholder="الصق هنا نص PGN المنسوخ من المباراة..."></textarea>
-<button id="btn" onclick="start()">حلل</button>
+<h1>♟️ Chess.com Game Analyzer</h1>
+<textarea id="pgn" placeholder="Paste PGN here..."></textarea>
+<button id="btn" onclick="start()">Analyze</button>
 <div id="status"></div>
 <div id="results"></div>
 
@@ -33,6 +33,7 @@ button:disabled{background:#555}
 <script src="https://cdn.jsdelivr.net/npm/stockfish@16.0.0/src/stockfish.js"></script>
 <script>
 let engine=null;
+
 function initEngine(){
   return new Promise(res=>{
     engine=new Worker('https://cdn.jsdelivr.net/npm/stockfish@16.0.0/src/stockfish.js');
@@ -40,6 +41,7 @@ function initEngine(){
     engine.postMessage('uci');
   });
 }
+
 async function lichessEval(fen){
   try{
     const r=await fetch(`https://lichess.org/api/cloud-eval?fen=${encodeURIComponent(fen)}`);
@@ -47,14 +49,14 @@ async function lichessEval(fen){
       const d=await r.json();
       const pvs=d.pvs||[];
       if(pvs.length){
-        const cp=pvs[0].cp;
-        if(cp!==undefined) return cp;
+        if(pvs[0].cp!==undefined) return pvs[0].cp;
         if(pvs[0].mate!==undefined) return pvs[0].mate>0?10000:-10000;
       }
     }
   }catch(e){}
   return null;
 }
+
 function evaluate(fen,depth=6){
   return new Promise(res=>{
     let score=null;
@@ -70,6 +72,7 @@ function evaluate(fen,depth=6){
     engine.postMessage(`go depth ${depth}`);
   });
 }
+
 function classify(diff){
   if(diff>300) return 'blunder';
   if(diff>150) return 'mistake';
@@ -78,42 +81,67 @@ function classify(diff){
   return 'good';
 }
 function label(c){
-  return {blunder:'💥 خطأ فادح',mistake:'❌ خطأ',inaccuracy:'⚠️ عدم دقة',good:'✅ جيد',brilliant:'✨ رائع',best:'⭐ أفضل'}[c];
+  return {blunder:'💥 Blunder',mistake:'❌ Mistake',inaccuracy:'⚠️ Inaccuracy',good:'✅ Good',brilliant:'✨ Brilliant',best:'⭐ Best'}[c];
 }
+
 async function start(){
-  const pgn=document.getElementById('pgn').value.trim();
+  const raw=document.getElementById('pgn').value.trim();
   const status=document.getElementById('status');
   const results=document.getElementById('results');
   const btn=document.getElementById('btn');
-  if(!pgn.includes('1.')){ status.textContent='❌ الصق نص PGN صحيح'; return; }
-  btn.disabled=true; results.innerHTML=''; status.textContent='⏳ تجهيز النقلات...';
-  const game=new Chess();
-  game.load_pgn(pgn);
-  const history=game.history();
-  const fens=[];
-  const game2=new Chess();
-  for(const mv of history){
-    fens.push({fen:game2.fen(), move:mv});
-    game2.move(mv);
+
+  if(!raw.includes('1.')){ status.textContent='❌ Paste a valid PGN'; return; }
+
+  btn.disabled=true; results.innerHTML=''; status.textContent='⏳ Preparing moves...';
+
+  // تنظيف الترويسات والبدء من أول نقلة
+  let cleanPgn = raw;
+  const m = raw.match(/\n\s*\d+\.\s/);
+  if (m) cleanPgn = raw.slice(m.index).trim();
+
+  const game = new Chess();
+  try {
+    game.load_pgn(cleanPgn, { sloppy: true });
+  } catch(e) {
+    status.textContent = '❌ PGN parse error';
+    btn.disabled=false; return;
   }
+
+  const history = game.history();
+  if(!history.length){
+    status.textContent = '❌ Failed to read moves from PGN';
+    btn.disabled=false; return;
+  }
+
+  const fens=[];
+  const g2=new Chess();
+  for(const mv of history){
+    fens.push({fen:g2.fen(), move:mv});
+    g2.move(mv);
+  }
+
+  status.textContent=`⏳ Analyzing ${fens.length} moves...`;
   let prev=0;
+
   for(let i=0;i<fens.length;i++){
     let ev=await lichessEval(fens[i].fen);
     if(ev===null){
-      status.textContent='⏳ تحميل المحرك للنقلة غير المتوفرة...';
       if(!engine) await initEngine();
       ev=await evaluate(fens[i].fen,6);
     }
     const diff=Math.abs((ev??0)-prev);
     const cls=classify(diff);
+
     const div=document.createElement('div');
     div.className='move '+cls;
     div.innerHTML=`<span><b>${i+1}.</b> ${fens[i].move}</span><span class="label">${label(cls)}</span><span class="eval">${ev??'?'}</span>`;
     results.appendChild(div);
+
     prev=ev??0;
-    status.textContent=`⏳ تحليل ${i+1}/${fens.length}...`;
+    status.textContent=`⏳ Analyzing ${i+1}/${fens.length}...`;
   }
-  status.textContent='✅ اكتمل التحليل';
+
+  status.textContent='✅ Analysis complete';
   btn.disabled=false;
 }
 </script>
