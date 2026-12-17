@@ -33,6 +33,7 @@ button:disabled{background:#95a5a6}
 <script src="https://cdn.jsdelivr.net/npm/stockfish@16.0.0/src/stockfish.js"></script>
 <script>
 let engine=null;
+
 function initEngine(){
   return new Promise(res=>{
     engine=new Worker('https://cdn.jsdelivr.net/npm/stockfish@16.0.0/src/stockfish.js');
@@ -40,7 +41,24 @@ function initEngine(){
     engine.postMessage('uci');
   });
 }
-function evaluate(fen,depth=10){
+
+async function lichessEval(fen){
+  try{
+    const r=await fetch(`https://lichess.org/api/cloud-eval?fen=${encodeURIComponent(fen)}`);
+    if(r.ok){
+      const d=await r.json();
+      const pvs=d.pvs||[];
+      if(pvs.length){
+        const cp=pvs[0].cp;
+        if(cp!==undefined) return cp;
+        if(pvs[0].mate!==undefined) return pvs[0].mate>0?10000:-10000;
+      }
+    }
+  }catch(e){}
+  return null;
+}
+
+function evaluate(fen,depth=6){
   return new Promise(res=>{
     let score=null;
     engine.onmessage=e=>{
@@ -55,6 +73,7 @@ function evaluate(fen,depth=10){
     engine.postMessage(`go depth ${depth}`);
   });
 }
+
 function classify(diff){
   if(diff>300) return 'blunder';
   if(diff>150) return 'mistake';
@@ -65,6 +84,7 @@ function classify(diff){
 function label(c){
   return {blunder:'💥 خطأ فادح',mistake:'❌ خطأ',inaccuracy:'⚠️ عدم دقة',good:'✅ جيد',brilliant:'✨ رائع',best:'⭐ أفضل'}[c];
 }
+
 async function start(){
   const pgn=document.getElementById('pgn').value.trim();
   const status=document.getElementById('status');
@@ -73,9 +93,8 @@ async function start(){
 
   if(!pgn.includes('1.')){ status.textContent='❌ الصق نص PGN صحيح'; return; }
 
-  btn.disabled=true; results.innerHTML=''; status.textContent='⏳ تحميل المحرك...';
-  if(!engine) await initEngine();
-  
+  btn.disabled=true; results.innerHTML=''; status.textContent='⏳ تجهيز النقلات...';
+
   const game=new Chess();
   game.load_pgn(pgn);
   const history=game.history();
@@ -85,10 +104,15 @@ async function start(){
     fens.push({fen:game2.fen(), move:mv});
     game2.move(mv);
   }
-  status.textContent=`⏳ تحليل ${fens.length} نقلة...`;
+
   let prev=0;
   for(let i=0;i<fens.length;i++){
-    const ev=await evaluate(fens[i].fen,10);
+    let ev=await lichessEval(fens[i].fen);
+    if(ev===null){
+      status.textContent='⏳ تحميل المحرك للنقلة غير المتوفرة...';
+      if(!engine) await initEngine();
+      ev=await evaluate(fens[i].fen,6);
+    }
     const diff=Math.abs((ev??0)-prev);
     const cls=classify(diff);
     const div=document.createElement('div');
