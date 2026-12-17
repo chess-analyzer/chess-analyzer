@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>محلل الشطرنج</title>
+<style>
+body{font-family:sans-serif;max-width:800px;margin:15px auto;padding:0 12px;background:#f8f9fa}
+h1{text-align:center;color:#2c3e50;font-size:22px}
+.row{display:flex;gap:6px;margin-bottom:10px}
+input{flex:1;padding:12px;font-size:15px;border:2px solid #ddd;border-radius:8px}
+button{padding:12px 18px;font-size:15px;background:#3498db;color:#fff;border:none;border-radius:8px;cursor:pointer}
+button:disabled{background:#95a5a6}
+#status{text-align:center;margin:8px 0;color:#7f8c8d;font-size:14px}
+.move{padding:10px;margin:4px 0;border-radius:6px;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.blunder{background:#ffcdd2;border-right:4px solid #c62828}
+.mistake{background:#ffe0b2;border-right:4px solid #ef6c00}
+.inaccuracy{background:#fff9c4;border-right:4px solid #f9a825}
+.good{background:#e8f5e9;border-right:4px solid #2e7d32}
+.brilliant{background:#e1f5fe;border-right:4px solid #0277bd}
+.best{background:#dcedc8;border-right:4px solid #558b2f}
+.label{font-weight:bold;font-size:12px}
+.eval{font-family:monospace;color:#555;font-size:12px}
+</style>
+</head>
+<body>
+<h1>♟️ محلل مباريات Chess.com</h1>
+<div class="row">
+<input id="url" placeholder="الصق رابط المباراة">
+<button id="btn" onclick="start()">حلل</button>
+</div>
+<div id="status"></div>
+<div id="results"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chess.js@0.10.3/chess.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/stockfish@16.0.0/src/stockfish.js"></script>
+<script>
+let engine=null;
+function initEngine(){
+  return new Promise(res=>{
+    engine=new Worker('https://cdn.jsdelivr.net/npm/stockfish@16.0.0/src/stockfish.js');
+    engine.onmessage=e=>{ if(e.data==='uciok') res(); };
+    engine.postMessage('uci');
+  });
+}
+function evaluate(fen,depth=10){
+  return new Promise(res=>{
+    let score=null;
+    engine.onmessage=e=>{
+      const l=e.data;
+      if(typeof l==='string'&&l.includes('score')){
+        const m=l.match(/score (cp|mate) (-?\d+)/);
+        if(m){ let v=parseInt(m[2]); if(m[1]==='mate') v=v>0?10000:-10000; score=v; }
+      }
+      if(l==='bestmove'){ engine.onmessage=null; res(score); }
+    };
+    engine.postMessage(`position fen ${fen}`);
+    engine.postMessage(`go depth ${depth}`);
+  });
+}
+function classify(diff){
+  if(diff>300) return 'blunder';
+  if(diff>150) return 'mistake';
+  if(diff>50) return 'inaccuracy';
+  if(diff<15) return 'best';
+  return 'good';
+}
+function label(c){
+  return {blunder:'💥 خطأ فادح',mistake:'❌ خطأ',inaccuracy:'⚠️ عدم دقة',good:'✅ جيد',brilliant:'✨ رائع',best:'⭐ أفضل'}[c];
+}
+async function start(){
+  const url=document.getElementById('url').value.trim();
+  const status=document.getElementById('status');
+  const results=document.getElementById('results');
+  const btn=document.getElementById('btn');
+  const m=url.match(/chess\.com\/game\/(?:live|daily)\/(\d+)/);
+  if(!m){ status.textContent='❌ رابط غير صالح'; return; }
+  btn.disabled=true; results.innerHTML=''; status.textContent='⏳ جلب المباراة...';
+  const r=await fetch(`https://api.chess.com/pub/game/${m[1]}`);
+  if(!r.ok){ status.textContent='❌ لم يتم العثور على المباراة'; btn.disabled=false; return; }
+  const data=await r.json();
+  const pgn=data.pgn;
+  if(!pgn){ status.textContent='❌ لا يوجد PGN'; btn.disabled=false; return; }
+  
+  status.textContent='⏳ تحميل المحرك...';
+  if(!engine) await initEngine();
+  
+  const game=new Chess();
+  game.load_pgn(pgn);
+  const history=game.history();
+  const fens=[];
+  const game2=new Chess();
+  for(const mv of history){
+    fens.push({fen:game2.fen(), move:mv});
+    game2.move(mv);
+  }
+  status.textContent=`⏳ تحليل ${fens.length} نقلة...`;
+  let prev=0;
+  for(let i=0;i<fens.length;i++){
+    const ev=await evaluate(fens[i].fen,10);
+    const diff=Math.abs((ev??0)-prev);
+    const cls=classify(diff);
+    const div=document.createElement('div');
+    div.className='move '+cls;
+    div.innerHTML=`<span><b>${i+1}.</b> ${fens[i].move}</span><span class="label">${label(cls)}</span><span class="eval">${ev??'?'}</span>`;
+    results.appendChild(div);
+    prev=ev??0;
+    status.textContent=`⏳ تحليل ${i+1}/${fens.length}...`;
+  }
+  status.textContent='✅ اكتمل التحليل';
+  btn.disabled=false;
+}
+</script>
+</body>
+</html>
