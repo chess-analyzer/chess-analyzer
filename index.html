@@ -66,6 +66,7 @@ button:disabled{background:#3d3654;color:#888;cursor:not-allowed}
 <textarea id="pgn" placeholder="الصق PGN هنا..."></textarea>
 <div class="controls"><button id="btn" onclick="start()">Analyze</button></div>
 <div id="status"></div>
+
 <div id="summary">
   <h2>🏆 تقييم المباراة</h2>
   <div class="barWrap"><div class="barFill" id="barFill" style="width:50%"></div></div>
@@ -74,6 +75,7 @@ button:disabled{background:#3d3654;color:#888;cursor:not-allowed}
     <div class="scoreBox scoreB"><div class="name">Black</div><div class="big" id="blackScore">0<span>/100</span></div></div>
   </div>
 </div>
+
 <div id="evalBar"><span id="evalBox" class="evb-pending">جاهز للتحليل</span></div>
 <div id="board"></div>
 <div class="controls">
@@ -89,6 +91,7 @@ button:disabled{background:#3d3654;color:#888;cursor:not-allowed}
 <script src="https://cdn.jsdelivr.net/npm/chess.js@0.10.3/chess.min.js"></script>
 <script>
 let moves=[], idx=0, timer=null, speed=700;
+let engine=null;
 const pieceMap={p:'♟',n:'♞',b:'♝',r:'♜',q:'♛',k:'♚'};
 
 function drawBoard(fen){
@@ -121,28 +124,66 @@ function play(){ if(!moves.length) return; if(idx>=moves.length-1) idx=0; pause(
 function pause(){ if(timer){ clearInterval(timer); timer=null; } }
 function setSpeed(s){ speed=s; if(timer) play(); }
 
-// جلب تقييم من Lichess مع timeout 3s (لا يعلق أبداً)
-async function lichessEval(fen){
-  const url=`https://lichess.org/api/cloud-eval?fen=${encodeURIComponent(fen)}`;
-  const ctrl=new AbortController();
-  const t=setTimeout(()=>ctrl.abort(), 3000);
-  try{
-    const r=await fetch(url,{signal:ctrl.signal});
-    clearTimeout(t);
-    if(r.status===200){
-      const d=await r.json();
-      const pvs=d.pvs||[];
-      if(pvs.length){
-        let v=null;
-        if(pvs[0].cp!==undefined) v=pvs[0].cp;
-        else if(pvs[0].mate!==undefined) v=pvs[0].mate>0?10000:-10000;
-        if(v===null) return null;
-        const turn=fen.split(' ')[1];
-        return turn==='b'?-v:v;
-      }
+// ⚡️ تحميل Stockfish من CDN عبر fetch + تحويله لـ Blob + Worker محلي
+async function initEngine(){
+  const cdnUrls=[
+    'https://cdn.jsdelivr.net/npm/stockfish.wasm@0.10.0/stockfish.js',
+    'https://unpkg.com/stockfish.wasm@0.10.0/stockfish.js',
+    'https://cdn.jsdelivr.net/npm/stockfish@10.0.2/src/stockfish.js',
+    'https://unpkg.com/stockfish@10.0.2/src/stockfish.js'
+  ];
+  let lastError='';
+  for(const url of cdnUrls){
+    try{
+      const r=await fetch(url);
+      if(!r.ok) continue;
+      const code=await r.text();
+      const blob=new Blob([code], {type:'application/javascript'});
+      const blobUrl=URL.createObjectURL(blob);
+      engine=new Worker(blobUrl);
+      const ready=await new Promise((resolve,reject)=>{
+        let done=false;
+        engine.onmessage=e=>{
+          const d=e.data;
+          if(typeof d==='string' && d.includes('uciok') && !done){
+            done=true; resolve(true);
+          }
+        };
+        engine.onerror=()=>reject(new Error('worker error'));
+        engine.postMessage('uci');
+        setTimeout(()=>{ if(!done) reject(new Error('timeout')); }, 15000);
+      });
+      if(ready) return;
+    }catch(err){
+      lastError=err.message;
     }
-    return null;
-  }catch(e){ clearTimeout(t); return null; }
+  }
+  throw new Error(lastError || 'all CDN failed');
+}
+
+function evaluate(fen, depth=6){
+  return new Promise((resolve)=>{
+    let score=null, done=false;
+    engine.onmessage=e=>{
+      const l=e.data;
+      if(typeof l==='string'){
+        if(l.includes('score')){
+          const m=l.match(/score (cp|mate) (-?\d+)/);
+          if(m){
+            let v=parseInt(m[2]);
+            if(m[1]==='mate') v = v>0 ? 10000 : -10000;
+            score=v;
+          }
+        }
+        if(l.startsWith('bestmove') && !done){
+          done=true; resolve(score);
+        }
+      }
+    };
+    engine.postMessage(`position fen ${fen}`);
+    engine.postMessage(`go depth ${depth}`);
+    setTimeout(()=>{ if(!done){ done=true; resolve(score); } }, 5000);
+  });
 }
 
 function classify(diff){ if(diff>300) return 'blunder'; if(diff>150) return 'mistake'; if(diff>50) return 'inaccuracy'; if(diff<15) return 'best'; return 'good'; }
@@ -173,6 +214,7 @@ async function start(){
   const results=document.getElementById('results');
   const btn=document.getElementById('btn');
   if(!raw.includes('1.')){ status.textContent='❌ الصق PGN صحيح'; return; }
+
   btn.disabled=true; results.innerHTML=''; pause(); moves=[]; idx=0;
   document.getElementById('summary').style.display='none';
   document.getElementById('barFill').style.width='50%';
@@ -206,21 +248,25 @@ async function start(){
     els.push(div);
   });
 
+  status.textContent='⏳ تحميل المحرك...';
+  if(!engine){
+    try{ await initEngine(); }
+    catch(err){ status.textContent='❌ فشل تحميل المحرك: '+err.message; btn.disabled=false; return; }
+  }
+
   status.textContent=`⏳ تحليل ${moves.length} نقلة...`;
   let prevEv=0;
   const diffsW=[], diffsB=[];
 
   for(let i=0;i<moves.length;i++){
-    let ev=await lichessEval(moves[i].fen);
-    if(ev===null){ ev=prevEv; moves[i].cls='pending'; }
-    else {
-      const diff=Math.abs(ev-prevEv);
-      moves[i].diff=diff;
-      moves[i].cls=classify(diff);
-      if(i%2===0) diffsW.push(diff); else diffsB.push(diff);
-      prevEv=ev;
-    }
+    let ev=await evaluate(moves[i].fen, 6);
+    if(ev===null) ev=prevEv;
     moves[i].eval=ev;
+    const diff=Math.abs(ev-prevEv);
+    moves[i].diff=diff;
+    moves[i].cls=classify(diff);
+    if(i%2===0) diffsW.push(diff); else diffsB.push(diff);
+    prevEv=ev;
 
     const d=els[i];
     d.className='move '+moves[i].cls;
@@ -230,8 +276,6 @@ async function start(){
       <button class="copybtn" onclick="event.stopPropagation();copyText('${i+1}. ${moves[i].move} — ${moves[i].cls} (${ev??'?'})',this)">📋</button>`;
     status.textContent=`⏳ تحليل ${i+1}/${moves.length}...`;
     updateEvalBar(moves[i].cls, `${i+1}. ${moves[i].move}  ${sign(moves[i].cls)} ${label(moves[i].cls).split(' ')[1]}`);
-
-    await new Promise(r=>setTimeout(r,1500)); // 1.5 ثانية بين الطلبات - آمن جداً
   }
 
   const accW=calcAccuracy(diffsW);
