@@ -7,9 +7,8 @@
 <style>
 body{font-family:sans-serif;max-width:800px;margin:15px auto;padding:0 12px;background:#f8f9fa}
 h1{text-align:center;color:#2c3e50;font-size:22px}
-.row{display:flex;gap:6px;margin-bottom:10px}
-input{flex:1;padding:12px;font-size:15px;border:2px solid #ddd;border-radius:8px}
-button{padding:12px 18px;font-size:15px;background:#3498db;color:#fff;border:none;border-radius:8px;cursor:pointer}
+textarea{width:100%;height:120px;padding:10px;font-size:13px;border:2px solid #ddd;border-radius:8px;box-sizing:border-box}
+button{padding:12px 18px;font-size:15px;background:#3498db;color:#fff;border:none;border-radius:8px;cursor:pointer;margin-top:8px}
 button:disabled{background:#95a5a6}
 #status{text-align:center;margin:8px 0;color:#7f8c8d;font-size:14px}
 .move{padding:10px;margin:4px 0;border-radius:6px;display:flex;justify-content:space-between;align-items:center;font-size:14px}
@@ -25,10 +24,8 @@ button:disabled{background:#95a5a6}
 </head>
 <body>
 <h1>♟️ محلل مباريات Chess.com</h1>
-<div class="row">
-<input id="url" placeholder="الصق رابط المباراة">
+<textarea id="pgn" placeholder="الصق هنا نص PGN المنسوخ من المباراة..."></textarea>
 <button id="btn" onclick="start()">حلل</button>
-</div>
 <div id="status"></div>
 <div id="results"></div>
 
@@ -69,20 +66,14 @@ function label(c){
   return {blunder:'💥 خطأ فادح',mistake:'❌ خطأ',inaccuracy:'⚠️ عدم دقة',good:'✅ جيد',brilliant:'✨ رائع',best:'⭐ أفضل'}[c];
 }
 async function start(){
-  const url=document.getElementById('url').value.trim();
+  const pgn=document.getElementById('pgn').value.trim();
   const status=document.getElementById('status');
   const results=document.getElementById('results');
   const btn=document.getElementById('btn');
-  const m=url.match(/chess\.com\/game\/(?:live|daily)\/(\d+)/);
-  if(!m){ status.textContent='❌ رابط غير صالح'; return; }
-  btn.disabled=true; results.innerHTML=''; status.textContent='⏳ جلب المباراة...';
-  const r=await fetch(`https://api.chess.com/pub/game/${m[1]}`);
-  if(!r.ok){ status.textContent='❌ لم يتم العثور على المباراة'; btn.disabled=false; return; }
-  const data=await r.json();
-  const pgn=data.pgn;
-  if(!pgn){ status.textContent='❌ لا يوجد PGN'; btn.disabled=false; return; }
-  
-  status.textContent='⏳ تحميل المحرك...';
+
+  if(!pgn.includes('1.')){ status.textContent='❌ الصق نص PGN صحيح'; return; }
+
+  btn.disabled=true; results.innerHTML=''; status.textContent='⏳ تحميل المحرك...';
   if(!engine) await initEngine();
   
   const game=new Chess();
