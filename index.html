@@ -6,312 +6,152 @@
 <title>Chess Analyzer Pro</title>
 <style>
 *{box-sizing:border-box}
-body{font-family:'Segoe UI',sans-serif;max-width:850px;margin:0 auto;padding:12px;background:linear-gradient(180deg,#121020 0%,#1e1b36 100%);color:#eaeaff;overflow-y:auto;min-height:100vh}
-h1{text-align:center;color:#a78bfa;font-size:22px;margin-bottom:10px}
-textarea{width:100%;height:85px;padding:10px;font-size:12px;background:#241f45;color:#fff;border:2px solid #7c5cff;border-radius:10px}
-button{padding:10px 16px;font-size:13px;font-weight:bold;background:linear-gradient(135deg,#7c5cff,#a855f7);color:#fff;border:none;border-radius:10px;cursor:pointer;margin:3px}
-button:disabled{background:#3d3654;color:#888;cursor:not-allowed}
-#status{text-align:center;margin:8px 0;color:#b8b2d8;font-size:13px}
+body{font-family:'Segoe UI',sans-serif;max-width:850px;margin:0 auto;padding:12px;background:linear-gradient(180deg,#121020,#1e1b36);color:#eaeaff;min-height:100vh}
+h1{text-align:center;color:#a78bfa;font-size:22px}
+textarea{width:100%;height:85px;padding:10px;background:#241f45;color:#fff;border:2px solid #7c5cff;border-radius:10px}
+button{padding:10px 16px;font-weight:bold;background:linear-gradient(135deg,#7c5cff,#a855f7);color:#fff;border:none;border-radius:10px;cursor:pointer;margin:3px}
+button:disabled{background:#3d3654;color:#888}
+#status{text-align:center;margin:8px;color:#b8b2d8}
 #summary{display:none;background:#241f45;border:1px solid #4c3d8f;border-radius:12px;padding:12px;margin:10px 0;text-align:center}
-#summary h2{margin:0 0 8px;font-size:16px;color:#c084fc}
-.scoreRow{display:flex;justify-content:space-around;align-items:center;margin-top:6px}
-.scoreBox{flex:1}
-.scoreBox .name{font-size:13px;color:#b8b2d8}
-.scoreBox .big{font-size:28px;font-weight:bold}
-.scoreW .big{color:#4ade80}
-.scoreB .big{color:#60a5fa}
+.scoreRow{display:flex;justify-content:space-around}.big{font-size:32px;font-weight:bold}
+.scoreW .big{color:#4ade80}.scoreB .big{color:#60a5fa}
 .barWrap{height:12px;background:#332b5c;border-radius:6px;overflow:hidden;margin:8px 0}
-.barFill{height:100%;background:linear-gradient(90deg,#4ade80,#60a5fa);transition:width .5s, background .5s}
+.barFill{height:100%;background:#4ade80;transition:width .5s}
 #board{width:min(92vw,380px);height:min(92vw,380px);margin:10px auto;border:3px solid #7c5cff;border-radius:10px;overflow:hidden;display:flex;flex-wrap:wrap}
-.sq{width:12.5%;height:12.5%;display:flex;align-items:center;justify-content:center;font-size:clamp(14px,5vw,28px);line-height:1;user-select:none}
-.light{background:#e8d8f5}
-.dark{background:#8e6bbf}
-.piece-w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}
-.piece-b{color:#111;text-shadow:0 0 1px #fff}
+.sq{width:12.5%;height:12.5%;display:flex;align-items:center;justify-content:center;font-size:clamp(14px,5vw,28px)}
+.light{background:#e8d8f5}.dark{background:#8e6bbf}
+.piece-w{color:#fff;text-shadow:0 0 3px #000}.piece-b{color:#111;text-shadow:0 0 1px #fff}
 .controls{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;margin:8px 0}
-#evalBar{display:flex;justify-content:center;align-items:center;gap:8px;margin:8px 0;min-height:44px}
-#evalBox{display:inline-block;padding:8px 18px;border-radius:10px;font-weight:bold;font-size:15px;transition:all .3s;box-shadow:0 0 10px rgba(0,0,0,.4)}
-.evb-best{background:#22c55e;color:#fff;box-shadow:0 0 14px #22c55e}
-.evb-good{background:#22c55e;color:#fff;box-shadow:0 0 14px #22c55e}
-.evb-brilliant{background:#06b6d4;color:#fff;box-shadow:0 0 14px #06b6d4}
-.evb-inaccuracy{background:#eab308;color:#111}
-.evb-mistake{background:#f97316;color:#fff}
-.evb-blunder{background:#dc2626;color:#fff;box-shadow:0 0 14px #dc2626}
-.evb-pending{background:#444;color:#fff}
-#results{max-height:42vh;overflow-y:auto;border:1px solid #4c3d8f;border-radius:10px;padding:5px;margin-top:10px;background:#1a1630}
-.move{padding:8px;margin:4px 0;border-radius:7px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#fff;cursor:pointer}
-.move:hover{opacity:.9}
-.best{background:#15803d;border-right:5px solid #22c55e}
-.good{background:#166534;border-right:5px solid #22c55e}
-.brilliant{background:#155e75;border-right:5px solid #06b6d4}
-.inaccuracy{background:#713f12;border-right:5px solid #eab308}
-.mistake{background:#7c2d12;border-right:5px solid #f97316}
-.blunder{background:#7f1d1d;border-right:5px solid #dc2626}
-.pending{background:#2e2752;border-right:5px solid #555}
-.label{font-weight:bold;font-size:11px}
-.eval{font-family:monospace;color:#e5e7eb;font-size:11px}
-.copybtn{background:#4c3d8f;font-size:11px;padding:3px 8px;margin-right:4px;border-radius:5px}
-.badge{display:inline-block;padding:3px 8px;border-radius:5px;font-weight:bold;font-size:11px}
-.b-best{background:#22c55e;color:#fff}
-.b-good{background:#22c55e;color:#fff}
-.b-brilliant{background:#06b6d4;color:#fff}
-.b-inaccuracy{background:#eab308;color:#111}
-.b-mistake{background:#f97316;color:#fff}
-.b-blunder{background:#dc2626;color:#fff}
-.b-pending{background:#444;color:#fff}
+#evalBox{display:block;text-align:center;padding:10px;border-radius:10px;font-weight:bold;background:#444;margin:8px 0}
+#results{max-height:42vh;overflow-y:auto;border:1px solid #4c3d8f;border-radius:10px;padding:5px;background:#1a1630}
+.move{padding:8px;margin:4px 0;border-radius:7px;display:flex;justify-content:space-between;cursor:pointer;font-size:13px}
+.brilliant{background:#155e75}.best{background:#15803d}.excellent{background:#166534}
+.good{background:#365314}.inaccuracy{background:#713f12}.mistake{background:#7c2d12}.blunder{background:#7f1d1d}.pending{background:#2e2752}
 </style>
 </head>
 <body>
-<h1>♟️ Chess.com Game Analyzer Pro</h1>
+<h1>♟️ Chess Analyzer Pro</h1>
 <textarea id="pgn" placeholder="الصق PGN هنا..."></textarea>
 <div class="controls"><button id="btn" onclick="start()">Analyze</button></div>
 <div id="status"></div>
-
-<div id="summary">
-  <h2>🏆 تقييم المباراة</h2>
-  <div class="barWrap"><div class="barFill" id="barFill" style="width:50%"></div></div>
-  <div class="scoreRow">
-    <div class="scoreBox scoreW"><div class="name">White</div><div class="big" id="whiteScore">0<span>/100</span></div></div>
-    <div class="scoreBox scoreB"><div class="name">Black</div><div class="big" id="blackScore">0<span>/100</span></div></div>
-  </div>
-</div>
-
-<div id="evalBar"><span id="evalBox" class="evb-pending">جاهز للتحليل</span></div>
-<div id="board"></div>
+<div id="summary"><h2>🏆 Accuracy</h2><div class="barWrap"><div class="barFill" id="barFill"></div></div>
+<div class="scoreRow"><div class="scoreW">White<div class="big" id="whiteScore">0</div></div>
+<div class="scoreB">Black<div class="big" id="blackScore">0</div></div></div></div>
+<div id="evalBox">جاهز للتحليل</div><div id="board"></div>
 <div class="controls">
-  <button id="btnStart" onclick="play()" disabled>▶ Play</button>
-  <button id="btnPause" onclick="pause()" disabled>⏸ Pause</button>
-  <button id="btnPrev" onclick="step(-1)" disabled>⏪ Prev</button>
-  <button id="btnNext" onclick="step(1)" disabled>⏩ Next</button>
-  <button id="btnSlow" onclick="setSpeed(1200)" disabled>🐢 Slow</button>
-  <button id="btnFast" onclick="setSpeed(300)" disabled>🐇 Fast</button>
+<button onclick="play()">▶ Play</button><button onclick="pause()">⏸ Pause</button>
+<button onclick="step(-1)">⏪ Prev</button><button onclick="step(1)">⏩ Next</button>
 </div>
 <div id="results"></div>
-
 <script src="https://cdn.jsdelivr.net/npm/chess.js@0.10.3/chess.min.js"></script>
 <script>
-let moves=[], idx=0, timer=null, speed=700;
-let engine=null;
+let moves=[],idx=0,timer=null,engine=null;
 const pieceMap={p:'♟',n:'♞',b:'♝',r:'♜',q:'♛',k:'♚'};
-
+const vals={p:100,n:320,b:330,r:500,q:900,k:0};
 function drawBoard(fen){
-  const board=document.getElementById('board'); board.innerHTML='';
-  const rows=fen.split(' ')[0].split('/');
-  for(let r=0;r<8;r++){
-    let row=[];
-    for(const ch of rows[r]){ if(/\d/.test(ch)){ for(let i=0;i<+ch;i++) row.push(null); } else row.push(ch); }
-    for(let c=0;c<8;c++){
-      const sq=document.createElement('div');
-      sq.className='sq '+(((r+c)%2===0)?'light':'dark');
-      const p=row[c];
-      if(p){ const span=document.createElement('span'); span.textContent=pieceMap[p.toLowerCase()]; span.className=(p===p.toUpperCase())?'piece-w':'piece-b'; sq.appendChild(span); }
-      board.appendChild(sq);
-    }
-  }
+const b=document.getElementById('board');b.innerHTML='';
+fen.split(' ')[0].split('/').forEach((rowStr,r)=>{
+let row=[];for(const ch of rowStr){if(/\d/.test(ch))for(let i=0;i<+ch;i++)row.push(null);else row.push(ch);}
+row.forEach((p,c)=>{
+const sq=document.createElement('div');sq.className='sq '+((r+c)%2?'dark':'light');
+if(p){const s=document.createElement('span');s.textContent=pieceMap[p.toLowerCase()];
+s.className=p===p.toUpperCase()?'piece-w':'piece-b';sq.appendChild(s);}
+b.appendChild(sq);
+});
+});
 }
-function updateEvalBar(cls, text){ const box=document.getElementById('evalBox'); box.className='evb-'+cls; box.textContent=text; }
+function material(fen,white){
+let sum=0;for(const ch of fen.split(' ')[0]){
+if(vals[ch.toLowerCase()]!==undefined&&(white?ch===ch.toUpperCase():ch!==ch.toUpperCase()))sum+=vals[ch.toLowerCase()];
+}return sum;
+}
+const winPct=cp=>50+50*(2/(1+Math.exp(-0.00368208*Math.max(-1500,Math.min(1500,cp))))-1);
+const moveAccuracy=diff=>Math.max(0,Math.min(100,103.1668*Math.exp(-0.04354*diff)-3.1669));
+const evalText=v=>Math.abs(v)>=9000?(v>0?'M':'-M'):(v>=0?'+':'')+(v/100).toFixed(2);
+function classify(winLoss,isSacrifice,evalAfter,isWhite){
+const notLosing=isWhite?evalAfter>-150:evalAfter<150;
+if(isSacrifice&&winLoss<2&&notLosing)return'brilliant';
+if(winLoss<0.5)return'best';
+if(winLoss<2)return'excellent';
+if(winLoss<5)return'good';
+if(winLoss<10)return'inaccuracy';
+if(winLoss<20)return'mistake';
+return'blunder';
+}
+const signs={brilliant:'!! Brilliant',best:'★ Best',excellent:'✓ Excellent',good:'✓ Good',inaccuracy:'?! Inaccuracy',mistake:'? Mistake',blunder:'?? Blunder'};
 function showMove(i){
-  if(i<0||i>=moves.length) return;
-  idx=i; const m=moves[i]; drawBoard(m.fen);
-  const signs={brilliant:'!!',best:'★',good:'✓',inaccuracy:'?!',mistake:'?',blunder:'??',pending:'…'};
-  const nm={brilliant:'Brilliant',best:'Best',good:'Good',inaccuracy:'Inaccuracy',mistake:'Mistake',blunder:'Blunder',pending:'Analyzing'};
-  updateEvalBar(m.cls, `${i+1}. ${m.move}  ${signs[m.cls]||''} ${nm[m.cls]||m.cls}  (Eval: ${m.evalText||'?'})`);
-  const el=document.querySelectorAll('#results .move')[i];
-  if(el) el.scrollIntoView({block:'nearest',behavior:'smooth'});
+if(i<0||i>=moves.length)return;idx=i;const m=moves[i];drawBoard(m.fenAfter);
+document.getElementById('evalBox').textContent=`${Math.floor(i/2)+1}${i%2?'...':'.'} ${m.move} ${signs[m.cls]||''} (${evalText(m.evalAfter||0)})`;
+document.querySelectorAll('.move')[i]?.scrollIntoView({block:'nearest'});
 }
-function step(d){ pause(); showMove(idx+d); }
-function play(){ if(!moves.length) return; if(idx>=moves.length-1) idx=0; pause(); timer=setInterval(()=>{ if(idx>=moves.length-1){ pause(); return; } showMove(idx+1); },speed); }
-function pause(){ if(timer){ clearInterval(timer); timer=null; } }
-function setSpeed(s){ speed=s; if(timer) play(); }
-
-async function initEngine(){
-  return new Promise((resolve,reject)=>{
-    try{
-      engine = new Worker('./stockfish.js');
-      let ready=false;
-      engine.onmessage=e=>{
-        const d=e.data;
-        if(typeof d==='string' && d.includes('uciok') && !ready){ ready=true; resolve(); }
-      };
-      engine.onerror=()=>reject(new Error('worker failed'));
-      engine.postMessage('uci');
-      setTimeout(()=>{ if(!ready) reject(new Error('timeout')); }, 20000);
-    }catch(err){ reject(err); }
-  });
+function step(d){pause();showMove(idx+d);}
+function play(){pause();timer=setInterval(()=>idx>=moves.length-1?pause():showMove(idx+1),700);}
+function pause(){clearInterval(timer);}
+function initEngine(){
+return new Promise((res,rej)=>{
+const code=`importScripts('https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/stockfish.js');`;
+engine=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})));
+engine.onmessage=e=>{if(String(e.data).includes('uciok'))res();};
+engine.onerror=rej;engine.postMessage('uci');
+setTimeout(()=>rej(new Error('timeout')),20000);
+});
 }
-
-// ✅ تقييم من منظور الأبيض (cp)
-function evaluate(fen, depth=6){
-  return new Promise((resolve)=>{
-    let score=null, done=false;
-    engine.onmessage=e=>{
-      const l=e.data;
-      if(typeof l==='string'){
-        if(l.includes('score')){
-          const m=l.match(/score (cp|mate) (-?\d+)/);
-          if(m){
-            let v=parseInt(m[2]);
-            if(m[1]==='mate') v = v>0 ? 10000 : -10000;
-            const turn = fen.split(' ')[1];
-            if(turn === 'b') v = -v;
-            score=v;
-          }
-        }
-        if(l.startsWith('bestmove') && !done){ done=true; resolve(score); }
-      }
-    };
-    engine.postMessage(`position fen ${fen}`);
-    engine.postMessage(`go depth ${depth}`);
-    setTimeout(()=>{ if(!done){ done=true; resolve(score); } }, 5000);
-  });
+function evaluate(fen){
+return new Promise(resolve=>{
+let score=0;
+engine.onmessage=e=>{
+const l=String(e.data),m=l.match(/score (cp|mate) (-?\d+)/);
+if(m){let v=+m[2];if(m[1]==='mate')v=v>0?10000:-10000;if(fen.split(' ')[1]==='b')v=-v;score=v;}
+if(l.startsWith('bestmove'))resolve(score);
+};
+engine.postMessage('position fen '+fen);
+engine.postMessage('go depth 14');
+});
 }
-
-function evalText(v){
-  if(v===null) return '?';
-  if(v>=9999) return 'M'+(10000-v);
-  if(v<=-9999) return '-M'+(10000+v);
-  return (v>=0?'+':'')+(v/100).toFixed(2);
-}
-
-// ✅ حساب الخسارة الصحيح: نقارن تقييم ما بعد النقلة بتقييم ما قبلها، من منظور اللاعب
-function calcLoss(prevEv, currentEv, isWhiteMove){
-  if(prevEv===null || currentEv===null) return 0;
-  if(isWhiteMove){
-    // الأبيض لعب: خسر إذا انخفض التقييم
-    return Math.max(0, prevEv - currentEv);
-  } else {
-    // الأسود لعب: خسر إذا ارتفع التقييم (لصالح الأبيض)
-    return Math.max(0, currentEv - prevEv);
-  }
-}
-
-// ✅ تصنيف النقلة حسب الخسارة (مثل Chess.com)
-function classify(loss){
-  if(loss >= 300) return 'blunder';
-  if(loss >= 150) return 'mistake';
-  if(loss >= 50) return 'inaccuracy';
-  if(loss < 15) return 'best';
-  return 'good';
-}
-
-function label(c){ return {blunder:'💥 Blunder',mistake:'❌ Mistake',inaccuracy:'⚠️ Inaccuracy',good:'✅ Good',brilliant:'✨ Brilliant',best:'⭐ Best',pending:'⏳ ...'}[c]; }
-function sign(c){ return {blunder:'??',mistake:'?',inaccuracy:'?!',good:'✓',brilliant:'!!',best:'★',pending:'…'}[c]; }
-
-function copyText(txt, btn){
-  navigator.clipboard.writeText(txt).then(()=>{
-    const old=btn.textContent; btn.textContent='✅'; setTimeout(()=>btn.textContent=old,1000);
-  }).catch(()=>{});
-}
-
-// ✅ حساب الدقة (تقريبي مثل Chess.com)
-function calcAccuracy(losses){
-  if(!losses.length) return 0;
-  let total=0;
-  for(const loss of losses){
-    let acc;
-    if(loss === 0) acc = 100;
-    else if(loss <= 10) acc = 96;
-    else if(loss <= 25) acc = 90;
-    else if(loss <= 50) acc = 82;
-    else if(loss <= 100) acc = 72;
-    else if(loss <= 150) acc = 62;
-    else if(loss <= 300) acc = 48;
-    else acc = 25;
-    total += acc;
-  }
-  return Math.round(total / losses.length);
-}
-
 async function start(){
-  const raw=document.getElementById('pgn').value.trim();
-  const status=document.getElementById('status');
-  const results=document.getElementById('results');
-  const btn=document.getElementById('btn');
-  if(!raw.includes('1.')){ status.textContent='❌ الصق PGN صحيح'; return; }
-
-  btn.disabled=true; results.innerHTML=''; pause(); moves=[]; idx=0;
-  document.getElementById('summary').style.display='none';
-  document.getElementById('barFill').style.width='50%';
-  document.getElementById('barFill').style.background='linear-gradient(90deg,#4ade80,#60a5fa)';
-  updateEvalBar('pending','⏳ تحضير...');
-
-  let cleanPgn=raw;
-  const m=raw.match(/\n\s*\d+\.\s/);
-  if(m) cleanPgn=raw.slice(m.index).trim();
-
-  const game=new Chess();
-  try{ game.load_pgn(cleanPgn,{sloppy:true}); }
-  catch(e){ status.textContent='❌ PGN parse error'; btn.disabled=false; return; }
-  const history=game.history();
-  if(!history.length){ status.textContent='❌ فشل قراءة النقلات'; btn.disabled=false; return; }
-
-  const fens=[];
-  const g2=new Chess();
-  for(const mv of history){ fens.push({fen:g2.fen(), move:mv}); g2.move(mv); }
-
-  moves=fens.map(f=>({fen:f.fen, move:f.move, eval:null, cls:'pending', evalText:'?'}));
-  drawBoard(moves[0].fen);
-
-  const els=[];
-  moves.forEach((m,i)=>{
-    const div=document.createElement('div');
-    div.className='move pending';
-    div.innerHTML=`<span><b>${i+1}.</b> ${m.move}</span><span class="label">⏳ ...</span><span class="eval">?</span>`;
-    div.onclick=()=>{ pause(); showMove(i); };
-    results.appendChild(div);
-    els.push(div);
-  });
-
-  status.textContent='⏳ تحميل المحرك...';
-  if(!engine){
-    try{ await initEngine(); }
-    catch(err){ status.textContent='❌ فشل تحميل المحرك: '+err.message; btn.disabled=false; return; }
-  }
-
-  status.textContent=`⏳ تحليل ${moves.length} نقلة...`;
-  const lossesW=[], lossesB=[];
-  let prevEv = 0; // تقييم بداية المباراة = 0
-
-  for(let i=0;i<moves.length;i++){
-    let ev=await evaluate(moves[i].fen, 6);
-    if(ev===null) ev=prevEv;
-    moves[i].eval=ev;
-    moves[i].evalText=evalText(ev);
-
-    const isWhiteMove = (i % 2 === 0);
-    const loss = calcLoss(prevEv, ev, isWhiteMove);
-    moves[i].loss = loss;
-    moves[i].cls = classify(loss);
-
-    if(isWhiteMove) lossesW.push(loss);
-    else lossesB.push(loss);
-
-    prevEv = ev;
-
-    const d=els[i];
-    d.className='move '+moves[i].cls;
-    d.innerHTML=`<span><b>${i+1}.</b> ${moves[i].move}</span>
-      <span><span class="badge b-${moves[i].cls}">${sign(moves[i].cls)} ${label(moves[i].cls).split(' ')[1]}</span></span>
-      <span class="eval">${moves[i].evalText}</span>
-      <button class="copybtn" onclick="event.stopPropagation();copyText('${i+1}. ${moves[i].move} — ${moves[i].cls} (${moves[i].evalText})',this)">📋</button>`;
-    status.textContent=`⏳ تحليل ${i+1}/${moves.length}...`;
-    updateEvalBar(moves[i].cls, `${i+1}. ${moves[i].move}  ${sign(moves[i].cls)} ${label(moves[i].cls).split(' ')[1]}  (${moves[i].evalText})`);
-  }
-
-  const accW=calcAccuracy(lossesW);
-  const accB=calcAccuracy(lossesB);
-  document.getElementById('summary').style.display='block';
-  document.getElementById('whiteScore').innerHTML=accW+'<span>/100</span>';
-  document.getElementById('blackScore').innerHTML=accB+'<span>/100</span>';
-  const fill=document.getElementById('barFill');
-  fill.style.width=accW+'%';
-  fill.style.background = accW>=accB ? 'linear-gradient(90deg,#16a34a,#4ade80)' : 'linear-gradient(90deg,#2563eb,#60a5fa)';
-
-  status.textContent='✅ اكتمل التحليل';
-  btn.disabled=false;
-  ['btnStart','btnPause','btnPrev','btnNext','btnSlow','btnFast'].forEach(id=>document.getElementById(id).disabled=false);
-  showMove(0);
+const raw=document.getElementById('pgn').value.trim(),status=document.getElementById('status');
+const game=new Chess();
+if(!game.load_pgn(raw,{sloppy:true})){status.textContent='❌ PGN غلط';return;}
+const history=game.history({verbose:true});
+document.getElementById('btn').disabled=true;
+const g=new Chess(),fens=[g.fen()];
+moves=history.map(h=>{const before=g.fen();g.move(h);return{move:h.san,fenBefore:before,fenAfter:g.fen()};});
+moves.forEach(m=>fens.push(m.fenAfter));
+const results=document.getElementById('results');results.innerHTML='';
+const els=moves.map((m,i)=>{
+const d=document.createElement('div');d.className='move pending';
+d.innerHTML=`<span>${Math.floor(i/2)+1}${i%2?'...':'.'} ${m.move}</span><span>⏳</span>`;
+d.onclick=()=>{pause();showMove(i);};results.appendChild(d);return d;
+});
+drawBoard(fens[0]);
+if(!engine){status.textContent='⏳ تحميل المحرك...';await initEngine();}
+const evals=[];
+for(let i=0;i<fens.length;i++){
+status.textContent=`⏳ تحليل ${i}/${fens.length-1}...`;
+evals.push(await evaluate(fens[i]));
+if(i===0)continue;
+const m=moves[i-1],isWhite=(i-1)%2===0;
+m.evalAfter=evals[i];
+const before=isWhite?winPct(evals[i-1]):100-winPct(evals[i-1]);
+const after=isWhite?winPct(evals[i]):100-winPct(evals[i]);
+const winLoss=Math.max(0,before-after);
+m.accuracy=moveAccuracy(winLoss);
+const isSacrifice=(material(m.fenBefore,isWhite)-material(m.fenAfter,isWhite))>=200;
+m.cls=classify(winLoss,isSacrifice,evals[i],isWhite);
+els[i-1].className='move '+m.cls;
+els[i-1].innerHTML=`<span>${Math.floor((i-1)/2)+1}${(i-1)%2?'...':'.'} ${m.move}</span><span>${signs[m.cls]}</span><span>${evalText(evals[i])}</span>`;
+showMove(i-1);
 }
+const avg=a=>a.length?Math.round(a.reduce((s,m)=>s+m.accuracy,0)/a.length):0;
+const accW=avg(moves.filter((_,i)=>i%2===0)),accB=avg(moves.filter((_,i)=>i%2===1));
+document.getElementById('summary').style.display='block';
+document.getElementById('whiteScore').textContent=accW;
+document.getElementById('blackScore').textContent=accB;
+document.getElementById('barFill').style.width=accW+'%';
+status.textContent='✅ اكتمل التحليل';
+document.getElementById('btn').disabled=false;showMove(0);
+}
+drawBoard(new Chess().fen());
 </script>
 </body>
 </html>
