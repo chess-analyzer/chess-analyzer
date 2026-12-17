@@ -5,34 +5,117 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chess Analyzer</title>
 <style>
-body{font-family:sans-serif;max-width:800px;margin:15px auto;padding:0 12px;background:#1e1e2f;color:#f0f0f5}
-h1{text-align:center;color:#4fc3f7;font-size:22px}
-textarea{width:100%;height:140px;padding:10px;font-size:13px;background:#2b2b40;color:#fff;border:2px solid #4fc3f7;border-radius:8px;box-sizing:border-box}
-button{padding:12px 18px;font-size:15px;background:#00c853;color:#fff;border:none;border-radius:8px;cursor:pointer;margin-top:8px}
+body{font-family:sans-serif;max-width:800px;margin:12px auto;padding:0 10px;background:#1e1e2f;color:#f0f0f5;overflow-y:auto}
+h1{text-align:center;color:#4fc3f7;font-size:20px}
+textarea{width:100%;height:100px;padding:8px;font-size:12px;background:#2b2b40;color:#fff;border:2px solid #4fc3f7;border-radius:8px;box-sizing:border-box}
+button{padding:9px 13px;font-size:13px;background:#00c853;color:#fff;border:none;border-radius:8px;cursor:pointer;margin:3px}
 button:disabled{background:#555}
-#status{text-align:center;margin:10px 0;color:#b0bec5;font-size:14px}
-.move{padding:10px;margin:4px 0;border-radius:6px;display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#fff}
+#status{text-align:center;margin:6px 0;color:#b0bec5;font-size:13px}
+
+/* الرقعة */
+#board{display:grid;grid-template-columns:repeat(8,1fr);width:min(92vw,360px);aspect-ratio:1/1;border:3px solid #4fc3f7;border-radius:6px;overflow:hidden;margin:6px auto}
+.sq{display:flex;align-items:center;justify-content:center;font-size:clamp(20px,6.5vw,34px);user-select:none}
+.light{background:#f0d9b5}
+.dark{background:#b58863}
+.piece-w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}
+.piece-b{color:#000;text-shadow:0 0 1px #fff}
+.controls{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;margin:6px 0}
+#info{text-align:center;font-size:13px;margin:4px 0;min-height:20px}
+
+/* قائمة النقلات */
+#results{max-height:45vh;overflow-y:auto;border:1px solid #444;border-radius:8px;padding:4px;margin-top:8px}
+.move{padding:7px;margin:3px 0;border-radius:5px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#fff;cursor:pointer}
+.move:hover{opacity:.85}
 .blunder{background:#b71c1c;border-right:4px solid #ff5252}
 .mistake{background:#e65100;border-right:4px solid #ff9800}
 .inaccuracy{background:#f9a825;border-right:4px solid #fdd835}
 .good{background:#2e7d32;border-right:4px solid #66bb6a}
 .brilliant{background:#0277bd;border-right:4px solid #29b6f6}
 .best{background:#33691e;border-right:4px solid #9ccc65}
-.label{font-weight:bold;font-size:12px}
-.eval{font-family:monospace;color:#cfd8dc;font-size:12px}
+.pending{background:#444}
+.label{font-weight:bold;font-size:11px}
+.eval{font-family:monospace;color:#cfd8dc;font-size:11px}
 </style>
 </head>
 <body>
 <h1>♟️ Chess.com Game Analyzer</h1>
 <textarea id="pgn" placeholder="Paste PGN here..."></textarea>
-<button id="btn" onclick="start()">Analyze</button>
+<div class="controls">
+  <button id="btn" onclick="start()">Analyze</button>
+</div>
 <div id="status"></div>
+
+<div id="board"></div>
+<div id="info"></div>
+<div class="controls">
+  <button id="btnStart" onclick="play()" disabled>▶ Play</button>
+  <button id="btnPause" onclick="pause()" disabled>⏸ Pause</button>
+  <button id="btnPrev" onclick="step(-1)" disabled>⏪ Prev</button>
+  <button id="btnNext" onclick="step(1)" disabled>⏩ Next</button>
+  <button id="btnSlow" onclick="setSpeed(1200)" disabled>🐢 Slow</button>
+  <button id="btnFast" onclick="setSpeed(300)" disabled>🐇 Fast</button>
+</div>
+
 <div id="results"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/chess.js@0.10.3/chess.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/stockfish@16.0.0/src/stockfish.js"></script>
 <script>
 let engine=null;
+let moves=[];
+let idx=0;
+let timer=null;
+let speed=700;
+
+const pieceMap={p:'♟',n:'♞',b:'♝',r:'♜',q:'♛',k:'♚'};
+
+function drawBoard(fen){
+  const board=document.getElementById('board');
+  board.innerHTML='';
+  const rows=fen.split(' ')[0].split('/');
+  for(let r=0;r<8;r++){
+    let row=[];
+    for(const ch of rows[r]){
+      if(/\d/.test(ch)){ for(let i=0;i<+ch;i++) row.push(null); }
+      else row.push(ch);
+    }
+    for(let c=0;c<8;c++){
+      const sq=document.createElement('div');
+      sq.className='sq '+(((r+c)%2===0)?'light':'dark');
+      const p=row[c];
+      if(p){
+        const span=document.createElement('span');
+        span.textContent=pieceMap[p.toLowerCase()];
+        span.className=(p===p.toUpperCase())?'piece-w':'piece-b';
+        sq.appendChild(span);
+      }
+      board.appendChild(sq);
+    }
+  }
+}
+
+function showMove(i){
+  if(i<0||i>=moves.length) return;
+  idx=i;
+  const m=moves[i];
+  drawBoard(m.fen);
+  document.getElementById('info').innerHTML=`<b>${i+1}.</b> ${m.move} — <span class="label">${label(m.cls)}</span> <span class="eval">(Eval: ${m.eval??'?'})</span>`;
+  const el=document.querySelectorAll('#results .move')[i];
+  if(el) el.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+
+function step(dir){ pause(); const ni=idx+dir; if(ni<0||ni>=moves.length) return; showMove(ni); }
+function play(){
+  if(!moves.length) return;
+  if(idx>=moves.length-1) idx=0;
+  pause();
+  timer=setInterval(()=>{
+    if(idx>=moves.length-1){ pause(); return; }
+    showMove(idx+1);
+  },speed);
+}
+function pause(){ if(timer){ clearInterval(timer); timer=null; } }
+function setSpeed(s){ speed=s; if(timer) play(); }
 
 function initEngine(){
   return new Promise(res=>{
@@ -81,7 +164,7 @@ function classify(diff){
   return 'good';
 }
 function label(c){
-  return {blunder:'💥 Blunder',mistake:'❌ Mistake',inaccuracy:'⚠️ Inaccuracy',good:'✅ Good',brilliant:'✨ Brilliant',best:'⭐ Best'}[c];
+  return {blunder:'💥 Blunder',mistake:'❌ Mistake',inaccuracy:'⚠️ Inaccuracy',good:'✅ Good',brilliant:'✨ Brilliant',best:'⭐ Best',pending:'⏳ ...'}[c];
 }
 
 async function start(){
@@ -92,24 +175,20 @@ async function start(){
 
   if(!raw.includes('1.')){ status.textContent='❌ Paste a valid PGN'; return; }
 
-  btn.disabled=true; results.innerHTML=''; status.textContent='⏳ Preparing moves...';
+  btn.disabled=true; results.innerHTML=''; pause(); moves=[]; idx=0;
+  status.textContent='⏳ Preparing moves...';
 
-  // تنظيف الترويسات والبدء من أول نقلة
-  let cleanPgn = raw;
-  const m = raw.match(/\n\s*\d+\.\s/);
-  if (m) cleanPgn = raw.slice(m.index).trim();
+  let cleanPgn=raw;
+  const m=raw.match(/\n\s*\d+\.\s/);
+  if(m) cleanPgn=raw.slice(m.index).trim();
 
-  const game = new Chess();
-  try {
-    game.load_pgn(cleanPgn, { sloppy: true });
-  } catch(e) {
-    status.textContent = '❌ PGN parse error';
-    btn.disabled=false; return;
-  }
+  const game=new Chess();
+  try{ game.load_pgn(cleanPgn,{sloppy:true}); }
+  catch(e){ status.textContent='❌ PGN parse error'; btn.disabled=false; return; }
 
-  const history = game.history();
+  const history=game.history();
   if(!history.length){
-    status.textContent = '❌ Failed to read moves from PGN';
+    status.textContent='❌ Failed to read moves from PGN';
     btn.disabled=false; return;
   }
 
@@ -120,29 +199,51 @@ async function start(){
     g2.move(mv);
   }
 
-  status.textContent=`⏳ Analyzing ${fens.length} moves...`;
-  let prev=0;
+  moves=fens.map(f=>({fen:f.fen, move:f.move, eval:null, cls:'pending'}));
+  drawBoard(moves[0].fen);
 
-  for(let i=0;i<fens.length;i++){
-    let ev=await lichessEval(fens[i].fen);
-    if(ev===null){
-      if(!engine) await initEngine();
-      ev=await evaluate(fens[i].fen,6);
-    }
-    const diff=Math.abs((ev??0)-prev);
-    const cls=classify(diff);
-
+  const els=[];
+  moves.forEach((m,i)=>{
     const div=document.createElement('div');
-    div.className='move '+cls;
-    div.innerHTML=`<span><b>${i+1}.</b> ${fens[i].move}</span><span class="label">${label(cls)}</span><span class="eval">${ev??'?'}</span>`;
+    div.className='move pending';
+    div.innerHTML=`<span><b>${i+1}.</b> ${m.move}</span><span class="label">⏳ ...</span><span class="eval">?</span>`;
+    div.onclick=()=>{ pause(); showMove(i); };
     results.appendChild(div);
+    els.push(div);
+  });
 
-    prev=ev??0;
-    status.textContent=`⏳ Analyzing ${i+1}/${fens.length}...`;
+  status.textContent=`⏳ Analyzing ${moves.length} moves...`;
+
+  const batchSize=4;
+  let completed=0;
+
+  for(let b=0;b<moves.length;b+=batchSize){
+    const batch=[];
+    for(let i=b;i<Math.min(b+batchSize,moves.length);i++){
+      batch.push((async()=>{
+        let ev=await lichessEval(moves[i].fen);
+        if(ev===null){
+          if(!engine) await initEngine();
+          ev=await evaluate(moves[i].fen,6);
+        }
+        moves[i].eval=ev;
+        completed++;
+        const d=els[i];
+        const prevEv=(i>0)?(moves[i-1].eval??0):0;
+        const diff=Math.abs((ev??0)-prevEv);
+        moves[i].cls=classify(diff);
+        d.className='move '+moves[i].cls;
+        d.innerHTML=`<span><b>${i+1}.</b> ${moves[i].move}</span><span class="label">${label(moves[i].cls)}</span><span class="eval">${ev??'?'}</span>`;
+        status.textContent=`⏳ Analyzing ${completed}/${moves.length}...`;
+      })());
+    }
+    await Promise.all(batch);
   }
 
-  status.textContent='✅ Analysis complete';
+  status.textContent='✅ Analysis complete — use the buttons below';
   btn.disabled=false;
+  ['btnStart','btnPause','btnPrev','btnNext','btnSlow','btnFast'].forEach(id=>document.getElementById(id).disabled=false);
+  showMove(0);
 }
 </script>
 </body>
