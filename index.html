@@ -2,179 +2,242 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chess Analyzer Pro</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learn Chess — تشخيص المستوى الاحترافي</title>
 <style>
-*{box-sizing:border-box}
-body{font-family:'Segoe UI',sans-serif;max-width:850px;margin:0 auto;padding:12px;background:linear-gradient(180deg,#121020,#1e1b36);color:#eaeaff;min-height:100vh}
-h1{text-align:center;color:#a78bfa;font-size:22px}
-textarea{width:100%;height:85px;padding:10px;background:#241f45;color:#fff;border:2px solid #7c5cff;border-radius:10px}
-button{padding:10px 16px;font-weight:bold;background:linear-gradient(135deg,#7c5cff,#a855f7);color:#fff;border:none;border-radius:10px;cursor:pointer;margin:3px}
-button:disabled{background:#3d3654;color:#888}
-#status{text-align:center;margin:8px;color:#b8b2d8}
-#summary{display:none;background:#241f45;border:1px solid #4c3d8f;border-radius:12px;padding:12px;margin:10px 0;text-align:center}
-.scoreRow{display:flex;justify-content:space-around}.big{font-size:32px;font-weight:bold}
-.scoreW .big{color:#4ade80}.scoreB .big{color:#60a5fa}
-.barWrap{height:12px;background:#332b5c;border-radius:6px;overflow:hidden;margin:8px 0}
-.barFill{height:100%;background:#4ade80;transition:width .5s}
-#board{width:min(92vw,380px);height:min(92vw,380px);margin:10px auto;border:3px solid #7c5cff;border-radius:10px;overflow:hidden;display:flex;flex-wrap:wrap}
-.sq{width:12.5%;height:12.5%;display:flex;align-items:center;justify-content:center;font-size:clamp(14px,5vw,28px)}
-.light{background:#e8d8f5}.dark{background:#8e6bbf}
-.piece-w{color:#fff;text-shadow:0 0 3px #000}.piece-b{color:#111;text-shadow:0 0 1px #fff}
-.controls{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;margin:8px 0}
-#evalBox{display:block;text-align:center;padding:10px;border-radius:10px;font-weight:bold;background:#444;margin:8px 0}
-#results{max-height:42vh;overflow-y:auto;border:1px solid #4c3d8f;border-radius:10px;padding:5px;background:#1a1630}
-.move{padding:8px;margin:4px 0;border-radius:7px;display:flex;justify-content:space-between;cursor:pointer;font-size:13px}
-.brilliant{background:#155e75}.best{background:#15803d}.excellent{background:#166534}
-.good{background:#365314}.inaccuracy{background:#713f12}.mistake{background:#7c2d12}.blunder{background:#7f1d1d}.pending{background:#2e2752}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',sans-serif;min-height:100vh;background:#0f172a;color:#e2e8f0;display:flex;align-items:center;justify-content:center;padding:16px}
+.container{width:100%;max-width:540px;background:#1e293b;border:1px solid #334155;border-radius:18px;padding:24px 20px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.header{text-align:center;margin-bottom:16px}.logo{font-size:42px}
+h1{font-size:23px;color:#f1f5f9}.subtitle{font-size:13px;color:#94a3b8;margin-top:4px;line-height:1.7}
+.progressWrap{height:8px;background:#0f172a;border-radius:99px;overflow:hidden;margin:16px 0 6px}
+.progress{height:100%;width:0;background:linear-gradient(90deg,#3b82f6,#22c55e);transition:.4s}
+.stepText{text-align:center;font-size:12px;color:#94a3b8;margin-bottom:18px}
+.step{display:none;animation:fade .35s}.step.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2{font-size:19px;margin-bottom:6px;color:#f1f5f9}
+.desc{font-size:13px;color:#94a3b8;line-height:1.7;margin-bottom:16px}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:7px;color:#cbd5e1}
+input{width:100%;padding:13px 14px;background:#0f172a;border:1.5px solid #334155;border-radius:11px;color:#fff;font-size:16px;outline:none;font-family:inherit}
+input:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.2)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.choice{padding:15px 8px;background:#0f172a;border:1.5px solid #334155;border-radius:13px;color:#e2e8f0;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:.2s;text-align:center}
+.choice small{display:block;font-size:11px;color:#94a3b8;font-weight:400;margin-top:4px;line-height:1.5}
+.choice:hover{border-color:#3b82f6;transform:translateY(-2px)}
+.choice.selected{background:#1d4ed8;border-color:#60a5fa;color:#fff}
+.choice.selected small{color:#dbeafe}
+.rangeVal{text-align:center;font-size:38px;font-weight:900;color:#60a5fa;margin:10px 0}
+input[type=range]{padding:0;accent-color:#3b82f6}
+.nav{display:flex;gap:10px;margin-top:22px}
+.btn{flex:1;padding:14px;background:linear-gradient(135deg,#3b82f6,#2563eb);border:none;border-radius:11px;color:#fff;font-size:16px;font-weight:bold;cursor:pointer;font-family:inherit}
+.btn:disabled{background:#475569;cursor:not-allowed}
+.back{flex:0 0 90px;background:#334155}
+.info{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:13px;font-size:13px;color:#94a3b8;line-height:1.9;margin-top:16px}
+.footer{text-align:center;font-size:11px;color:#64748b;margin-top:18px}
+.result{position:fixed;inset:0;background:rgba(15,23,42,.98);display:none;align-items:center;justify-content:center;padding:18px;z-index:100}
+.result.show{display:flex}
+.resultBox{max-width:480px;width:100%;background:#1e293b;border:1px solid #334155;border-radius:18px;padding:26px 20px;text-align:center;position:relative;overflow:hidden;animation:pop .5s cubic-bezier(.3,1.4,.5,1)}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.pointer{position:absolute;font-size:52px;top:28px;left:18px;animation:bob .7s ease-in-out infinite;z-index:2}
+@keyframes bob{0%,100%{transform:translateX(0) rotate(-8deg)}50%{transform:translateX(14px) rotate(8deg)}}
+.cat{font-size:125px;display:block;line-height:1.15;animation:shake .28s ease-in-out infinite;filter:drop-shadow(0 0 22px rgba(59,130,246,.45))}
+@keyframes shake{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-11px) rotate(4deg)}}
+.laughText{font-size:30px;font-weight:900;color:#f87171;margin:12px 0 8px;text-shadow:0 0 22px rgba(248,113,113,.7)}
+.laughSub{font-size:15px;color:#cbd5e1;line-height:1.9;margin-bottom:18px}
+.again{padding:13px 30px;background:linear-gradient(135deg,#ef4444,#dc2626);border:none;border-radius:11px;color:#fff;font-size:15px;font-weight:bold;cursor:pointer;font-family:inherit}
 </style>
 </head>
 <body>
-<h1>♟️ Chess Analyzer Pro</h1>
-<textarea id="pgn" placeholder="الصق PGN هنا..."></textarea>
-<div class="controls"><button id="btn" onclick="start()">Analyze</button></div>
-<div id="status"></div>
-<div id="summary"><h2>🏆 Accuracy</h2><div class="barWrap"><div class="barFill" id="barFill"></div></div>
-<div class="scoreRow"><div class="scoreW">White<div class="big" id="whiteScore">0</div></div>
-<div class="scoreB">Black<div class="big" id="blackScore">0</div></div></div></div>
-<div id="evalBox">جاهز للتحليل</div><div id="board"></div>
-<div class="controls">
-<button onclick="play()">▶ Play</button><button onclick="pause()">⏸ Pause</button>
-<button onclick="step(-1)">⏪ Prev</button><button onclick="step(1)">⏩ Next</button>
+<div class="container" id="box">
+<div class="header">
+<div class="logo">♟️</div>
+<h1>Learn Chess Academy</h1>
+<p class="subtitle">نظام تشخيص المستوى الاحترافي<br>تحليل الإيلو • الافتتاحيات • التكتيك • إدارة الوقت • خطة تطوير شخصية</p>
 </div>
-<div id="results"></div>
-<script src="https://cdn.jsdelivr.net/npm/chess.js@0.10.3/chess.min.js"></script>
+
+<div class="progressWrap"><div class="progress" id="progress"></div></div>
+<div class="stepText" id="stepText"></div>
+
+<!-- 1 -->
+<section class="step">
+<h2>👤 البيانات الأساسية</h2>
+<p class="desc">نستخدم هذه البيانات لبناء ملف اللاعب ومقارنة مستواك بمتوسط اللاعبين في فئتك العمرية.</p>
+<label>الاسم الكامل</label>
+<input id="name" placeholder="مثال: أحمد">
+<div style="height:14px"></div>
+<label>العمر</label>
+<input id="age" type="number" min="5" max="100" placeholder="مثال: 18">
+<div class="info">📌 سيتم تحليل: سرعة التعلم المتوقعة، قابلية تطوير الحساب، والفئة التنافسية المناسبة.</div>
+</section>
+
+<!-- 2 -->
+<section class="step">
+<h2>⚧ الجنس</h2>
+<p class="desc">لأغراض إحصائية ومقارنة النتائج ضمن قاعدة بيانات الأكاديمية.</p>
+<div class="grid">
+<button class="choice" data-k="gender" data-v="ذكر">👨 ذكر<small>Male</small></button>
+<button class="choice" data-k="gender" data-v="أنثى">👩 أنثى<small>Female</small></button>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="step">
+<h2>📈 ما هو الإيلو الحالي؟</h2>
+<p class="desc">حرّك المؤشر إلى تقييمك الحالي على Chess.com أو Lichess. إذا لم يكن لديك تقييم، اختر 400.</p>
+<div class="rangeVal" id="eloVal">800</div>
+<input type="range" id="elo" min="100" max="3000" step="50" value="800">
+<div class="grid3" style="margin-top:14px">
+<button class="choice" onclick="setElo(400)">400<small>مبتدئ</small></button>
+<button class="choice" onclick="setElo(1200)">1200<small>متوسط</small></button>
+<button class="choice" onclick="setElo(2000)">2000<small>متقدم</small></button>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="step">
+<h2>⏳ منذ متى تلعب الشطرنج؟</h2>
+<p class="desc">الخبرة الزمنية عامل أساسي في تقييم منحنى التطور المتوقع.</p>
+<div class="grid">
+<button class="choice" data-k="exp" data-v="أقل من شهر">🌱 أقل من شهر</button>
+<button class="choice" data-k="exp" data-v="عدة أشهر">📅 عدة أشهر</button>
+<button class="choice" data-k="exp" data-v="سنة إلى 3 سنوات">♟️ 1 - 3 سنوات</button>
+<button class="choice" data-k="exp" data-v="أكثر من 3 سنوات">🏆 أكثر من 3 سنوات</button>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="step">
+<h2>🎯 ما هو هدفك؟</h2>
+<p class="desc">سنبني خطة التدريب بناءً على الهدف: افتتاحيات، تكتيك، نهايات، أو تحليل مباريات.</p>
+<div class="grid">
+<button class="choice" data-k="goal" data-v="أصل 1000">🎯 أصل 1000<small>الخروج من المبتدئين</small></button>
+<button class="choice" data-k="goal" data-v="أصل 1500">🔥 أصل 1500<small>مستوى تنافسي</small></button>
+<button class="choice" data-k="goal" data-v="أصل 2000">👑 أصل 2000<small>لاعب متقدم</small></button>
+<button class="choice" data-k="goal" data-v="أصير أستاذ">🏅 أصير أستاذ<small>FM / IM / GM</small></button>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="step">
+<h2>📚 ما هو افتتاحك المفضل؟</h2>
+<p class="desc">يساعدنا هذا على تقييم أسلوبك: هجومي، موضعي، أو تكتيكي.</p>
+<div class="grid">
+<button class="choice" data-k="opening" data-v="e4">⚔️ 1.e4<small>لعب مفتوح وهجومي</small></button>
+<button class="choice" data-k="opening" data-v="d4">🏰 1.d4<small>لعب موضعي</small></button>
+<button class="choice" data-k="opening" data-v="لندن">🧱 لندن سيستم<small>نظام ثابت</small></button>
+<button class="choice" data-k="opening" data-v="ما بعرف">🤷 ما بعرف<small>ألعب على البركة</small></button>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="step">
+<h2>🧩 أين تخسر مبارياتك غالباً؟</h2>
+<p class="desc">تشخيص نقطة الضعف هو أول خطوة في خطة التطوير الاحترافية.</p>
+<div class="grid">
+<button class="choice" data-k="weak" data-v="بلاندر">💥 بلاندر<small>أعطي قطعة ببلاش</small></button>
+<button class="choice" data-k="weak" data-v="الوقت">⏰ الوقت<small>أخسر على الساعة</small></button>
+<button class="choice" data-k="weak" data-v="النهايات">🏁 النهايات<small>أضيع الفوز</small></button>
+<button class="choice" data-k="weak" data-v="الافتتاح">📖 الافتتاح<small>أطلع خسران من البداية</small></button>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="step">
+<h2>🕐 كم تتدرب يومياً؟</h2>
+<p class="desc">تشمل المباريات، الألغاز التكتيكية، دراسة الافتتاحيات، وتحليل الأخطاء.</p>
+<div class="grid">
+<button class="choice" data-k="train" data-v="ما بتدرب">😴 ما بتدرب<small>بس بلعب</small></button>
+<button class="choice" data-k="train" data-v="أقل من ساعة">⏱️ أقل من ساعة</button>
+<button class="choice" data-k="train" data-v="1-3 ساعات">🔥 1 - 3 ساعات</button>
+<button class="choice" data-k="train" data-v="أكثر من 3 ساعات">👑 أكثر من 3 ساعات</button>
+</div>
+<div class="info">✅ بعد الضغط على «إصدار التشخيص» سيقوم النظام بمعالجة جميع البيانات وإصدار تقريرك النهائي.</div>
+</section>
+
+<div class="nav">
+<button class="btn back" id="backBtn" onclick="move(-1)">رجوع</button>
+<button class="btn" id="nextBtn" onclick="move(1)">التالي ←</button>
+</div>
+<div class="footer">Learn Chess Academy © — Professional Player Diagnosis System</div>
+</div>
+
+<div class="result" id="result">
+<div class="resultBox">
+<div class="pointer">👉</div>
+<span class="cat">😹</span>
+<div class="laughText">عمرك مش هتتعلم</div>
+<div class="laughSub" id="laughSub"></div>
+<button class="again" onclick="location.reload()">🔄 جرب تاني</button>
+</div>
+</div>
+
 <script>
-let moves=[],idx=0,timer=null;
-let engine=null,engineReady=false,currentResolve=null,currentFen=null,currentScore=0;
-const pieceMap={p:'♟',n:'♞',b:'♝',r:'♜',q:'♛',k:'♚'};
-const vals={p:100,n:320,b:330,r:500,q:900,k:0};
-function drawBoard(fen){
-const b=document.getElementById('board');b.innerHTML='';
-fen.split(' ')[0].split('/').forEach((rowStr,r)=>{
-let row=[];for(const ch of rowStr){if(/\d/.test(ch))for(let i=0;i<+ch;i++)row.push(null);else row.push(ch);}
-row.forEach((p,c)=>{
-const sq=document.createElement('div');sq.className='sq '+((r+c)%2?'dark':'light');
-if(p){const s=document.createElement('span');s.textContent=pieceMap[p.toLowerCase()];
-s.className=p===p.toUpperCase()?'piece-w':'piece-b';sq.appendChild(s);}
-b.appendChild(sq);
-});
-});
-}
-function material(fen,white){
-let sum=0;for(const ch of fen.split(' ')[0]){
-if(vals[ch.toLowerCase()]!==undefined&&(white?ch===ch.toUpperCase():ch!==ch.toUpperCase()))sum+=vals[ch.toLowerCase()];
-}return sum;
-}
-const winPct=cp=>50+50*(2/(1+Math.exp(-0.00368208*Math.max(-1500,Math.min(1500,cp))))-1);
-const moveAccuracy=diff=>Math.max(0,Math.min(100,103.1668*Math.exp(-0.04354*diff)-3.1669));
-const evalText=v=>Math.abs(v)>=9000?(v>0?'M':'-M')+Math.max(1,10000-Math.abs(v)):(v>=0?'+':'')+(v/100).toFixed(2);
-function classify(winLoss,isSacrifice,evalAfter,isWhite){
-const notLosing=isWhite?evalAfter>-150:evalAfter<150;
-if(isSacrifice&&winLoss<2&&notLosing)return'brilliant';
-if(winLoss<0.5)return'best';
-if(winLoss<2)return'excellent';
-if(winLoss<5)return'good';
-if(winLoss<10)return'inaccuracy';
-if(winLoss<20)return'mistake';
-return'blunder';
-}
-const signs={brilliant:'!! Brilliant',best:'★ Best',excellent:'✓ Excellent',good:'✓ Good',inaccuracy:'?! Inaccuracy',mistake:'? Mistake',blunder:'?? Blunder'};
-function showMove(i){
-if(i<0||i>=moves.length)return;idx=i;const m=moves[i];drawBoard(m.fenAfter);
-document.getElementById('evalBox').textContent=`${Math.floor(i/2)+1}${i%2?'...':'.'} ${m.move} ${signs[m.cls]||''} (${evalText(m.evalAfter||0)})`;
-document.querySelectorAll('.move')[i]?.scrollIntoView({block:'nearest'});
-}
-function step(d){pause();showMove(idx+d);}
-function play(){pause();timer=setInterval(()=>idx>=moves.length-1?pause():showMove(idx+1),700);}
-function pause(){clearInterval(timer);}
-function initEngine(){
-return new Promise((resolve,reject)=>{
-engine=new Worker('./stockfish.js');
-engine.onmessage=e=>{
-const l=String(e.data);
-if(l.includes('uciok')){
-engine.postMessage('setoption name Threads value 1');
-engine.postMessage('setoption name Hash value 16');
-engine.postMessage('isready');
-return;
-}
-if(l.includes('readyok')){
-if(!engineReady){engineReady=true;resolve();}
-return;
-}
-if(!currentResolve)return;
-const m=l.match(/score (cp|mate) (-?\d+)/);
-if(m&&l.startsWith('info')){
-let v=+m[2];
-if(m[1]==='mate')v=v>0?10000-v:v<0?-10000-v:-10000;
-if(currentFen.split(' ')[1]==='b')v=-v;
-currentScore=v;
-}
-if(l.startsWith('bestmove')){
-const r=currentResolve;currentResolve=null;r(currentScore);
-}
+let step=0;
+const steps=[...document.querySelectorAll('.step')];
+const data={};
+document.querySelectorAll('.choice[data-k]').forEach(b=>{
+b.onclick=()=>{
+document.querySelectorAll(`.choice[data-k="${b.dataset.k}"]`).forEach(x=>x.classList.remove('selected'));
+b.classList.add('selected');data[b.dataset.k]=b.dataset.v;
+setTimeout(()=>move(1),250);
 };
-engine.onerror=reject;
-engine.postMessage('uci');
-setTimeout(()=>{if(!engineReady)reject(new Error('engine timeout'));},30000);
 });
+const elo=document.getElementById('elo');
+elo.oninput=()=>document.getElementById('eloVal').textContent=elo.value;
+function setElo(v){elo.value=v;elo.oninput();}
+function render(){
+steps.forEach((s,i)=>s.classList.toggle('active',i===step));
+document.getElementById('progress').style.width=((step+1)/steps.length*100)+'%';
+document.getElementById('stepText').textContent=`الخطوة ${step+1} من ${steps.length}`;
+document.getElementById('backBtn').style.visibility=step?'visible':'hidden';
+document.getElementById('nextBtn').textContent=step===steps.length-1?'🔍 إصدار التشخيص النهائي':'التالي ←';
 }
-function evaluate(fen){
-return new Promise(resolve=>{
-currentFen=fen;currentScore=0;currentResolve=resolve;
-engine.postMessage('stop');
-engine.postMessage('position fen '+fen);
-engine.postMessage('go depth 14');
-});
+function valid(){
+if(step===0)return document.getElementById('name').value.trim()&&document.getElementById('age').value;
+if(step===1)return data.gender;
+if(step===2)return true;
+return data[['exp','goal','opening','weak','train'][step-3]];
 }
-async function start(){
-const raw=document.getElementById('pgn').value.trim(),status=document.getElementById('status');
-const game=new Chess();
-if(!game.load_pgn(raw,{sloppy:true})){status.textContent='❌ PGN غلط';return;}
-const history=game.history({verbose:true});
-document.getElementById('btn').disabled=true;
-const g=new Chess(),fens=[g.fen()];
-moves=history.map(h=>{const before=g.fen();g.move(h);return{move:h.san,fenBefore:before,fenAfter:g.fen()};});
-moves.forEach(m=>fens.push(m.fenAfter));
-const results=document.getElementById('results');results.innerHTML='';
-const els=moves.map((m,i)=>{
-const d=document.createElement('div');d.className='move pending';
-d.innerHTML=`<span>${Math.floor(i/2)+1}${i%2?'...':'.'} ${m.move}</span><span>⏳</span>`;
-d.onclick=()=>{pause();showMove(i);};results.appendChild(d);return d;
-});
-drawBoard(fens[0]);
+function move(d){
+if(d>0&&!valid()){alert('اختر / املأ المطلوب أولاً');return;}
+if(d>0&&step===steps.length-1)return finish();
+step=Math.max(0,Math.min(steps.length-1,step+d));render();
+}
+let audioCtx,laughTimer;
+function playCatLaugh(){
 try{
-if(!engine){status.textContent='⏳ تحميل المحرك...';await initEngine();}
-}catch(err){status.textContent='❌ فشل تحميل المحرك: '+err.message;document.getElementById('btn').disabled=false;return;}
-engine.postMessage('ucinewgame');
-const evals=[];
-for(let i=0;i<fens.length;i++){
-status.textContent=`⏳ تحليل ${i}/${fens.length-1}...`;
-evals.push(await evaluate(fens[i]));
-if(i===0)continue;
-const m=moves[i-1],isWhite=(i-1)%2===0;
-m.evalAfter=evals[i];
-const before=isWhite?winPct(evals[i-1]):100-winPct(evals[i-1]);
-const after=isWhite?winPct(evals[i]):100-winPct(evals[i]);
-const winLoss=Math.max(0,before-after);
-m.accuracy=moveAccuracy(winLoss);
-const isSacrifice=(material(m.fenBefore,isWhite)-material(m.fenAfter,isWhite))>=200;
-m.cls=classify(winLoss,isSacrifice,evals[i],isWhite);
-els[i-1].className='move '+m.cls;
-els[i-1].innerHTML=`<span>${Math.floor((i-1)/2)+1}${(i-1)%2?'...':'.'} ${m.move}</span><span>${signs[m.cls]}</span><span>${evalText(evals[i])}</span>`;
-showMove(i-1);
+audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+audioCtx.resume();
+let t=audioCtx.currentTime+.05;
+for(let i=0;i<7;i++){
+const o=audioCtx.createOscillator(),g=audioCtx.createGain(),f=650+Math.random()*250;
+o.type='sawtooth';
+o.frequency.setValueAtTime(f,t);
+o.frequency.linearRampToValueAtTime(f*1.5,t+.07);
+o.frequency.linearRampToValueAtTime(f*.65,t+.16);
+g.gain.setValueAtTime(0,t);
+g.gain.linearRampToValueAtTime(.08,t+.02);
+g.gain.exponentialRampToValueAtTime(.001,t+.18);
+o.connect(g).connect(audioCtx.destination);
+o.start(t);o.stop(t+.2);t+=.21;
 }
-const avg=a=>a.length?Math.round(a.reduce((s,m)=>s+m.accuracy,0)/a.length):0;
-const accW=avg(moves.filter((_,i)=>i%2===0)),accB=avg(moves.filter((_,i)=>i%2===1));
-document.getElementById('summary').style.display='block';
-document.getElementById('whiteScore').textContent=accW;
-document.getElementById('blackScore').textContent=accB;
-document.getElementById('barFill').style.width=accW+'%';
-status.textContent='✅ اكتمل التحليل';
-document.getElementById('btn').disabled=false;showMove(0);
+}catch(e){}
 }
-drawBoard(new Chess().fen());
+function finish(){
+const btn=document.getElementById('nextBtn');
+btn.disabled=true;btn.textContent='⏳ جاري تحليل الإيلو والتكتيك والافتتاحيات...';
+setTimeout(()=>{
+const name=document.getElementById('name').value.trim();
+const age=document.getElementById('age').value;
+document.getElementById('laughSub').innerHTML=
+`يا ${name} 😂<br>عمرك ${age} سنة، إيلوك ${elo.value}، وهدفك ${data.goal}؟<br>القطة قرأت التقرير كامل... ولسا عم تضحك 😹👈`;
+document.getElementById('result').classList.add('show');
+playCatLaugh();
+laughTimer=setInterval(playCatLaugh,2600);
+},1800);
+}
+render();
 </script>
 </body>
 </html>
