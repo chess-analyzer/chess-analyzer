@@ -12,7 +12,6 @@ textarea{width:100%;height:85px;padding:10px;font-size:12px;background:#241f45;c
 button{padding:10px 16px;font-size:13px;font-weight:bold;background:linear-gradient(135deg,#7c5cff,#a855f7);color:#fff;border:none;border-radius:10px;cursor:pointer;margin:3px}
 button:disabled{background:#3d3654;color:#888;cursor:not-allowed}
 #status{text-align:center;margin:8px 0;color:#b8b2d8;font-size:13px}
-
 #summary{display:none;background:#241f45;border:1px solid #4c3d8f;border-radius:12px;padding:12px;margin:10px 0;text-align:center}
 #summary h2{margin:0 0 8px;font-size:16px;color:#c084fc}
 .scoreRow{display:flex;justify-content:space-around;align-items:center;margin-top:6px}
@@ -45,7 +44,6 @@ button:disabled{background:#3d3654;color:#888;cursor:not-allowed}
 #results{max-height:42vh;overflow-y:auto;border:1px solid #4c3d8f;border-radius:10px;padding:5px;margin-top:10px;background:#1a1630}
 .move{padding:8px;margin:4px 0;border-radius:7px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#fff;cursor:pointer}
 .move:hover{opacity:.9}
-
 .best{background:#15803d;border-right:5px solid #22c55e}
 .good{background:#166534;border-right:5px solid #22c55e}
 .brilliant{background:#155e75;border-right:5px solid #06b6d4}
@@ -53,11 +51,9 @@ button:disabled{background:#3d3654;color:#888;cursor:not-allowed}
 .mistake{background:#7c2d12;border-right:5px solid #f97316}
 .blunder{background:#7f1d1d;border-right:5px solid #dc2626}
 .pending{background:#2e2752;border-right:5px solid #555}
-
 .label{font-weight:bold;font-size:11px}
 .eval{font-family:monospace;color:#e5e7eb;font-size:11px}
 .copybtn{background:#4c3d8f;font-size:11px;padding:3px 8px;margin-right:4px;border-radius:5px}
-
 .badge{display:inline-block;padding:3px 8px;border-radius:5px;font-weight:bold;font-size:11px}
 .b-best{background:#22c55e;color:#fff}
 .b-good{background:#22c55e;color:#fff}
@@ -105,7 +101,6 @@ button:disabled{background:#3d3654;color:#888;cursor:not-allowed}
 <script src="https://cdn.jsdelivr.net/npm/chess.js@0.10.3/chess.min.js"></script>
 <script>
 let moves=[], idx=0, timer=null, speed=700;
-let engine=null;
 const pieceMap={p:'♟',n:'♞',b:'♝',r:'♜',q:'♛',k:'♚'};
 
 function drawBoard(fen){
@@ -156,53 +151,35 @@ function play(){ if(!moves.length) return; if(idx>=moves.length-1) idx=0; pause(
 function pause(){ if(timer){ clearInterval(timer); timer=null; } }
 function setSpeed(s){ speed=s; if(timer) play(); }
 
-// تحميل stockfish كـ Blob Worker
-async function initEngine(){
-  const url='https://cdn.jsdelivr.net/npm/stockfish@16.0.0/src/stockfish.js';
-  const res=await fetch(url);
-  if(!res.ok) throw new Error('fetch failed '+res.status);
-  const code=await res.text();
-  const blob=new Blob([code], {type:'application/javascript'});
-  const blobUrl=URL.createObjectURL(blob);
-  engine=new Worker(blobUrl);
-  return new Promise((resolve,reject)=>{
-    let ready=false;
-    engine.onmessage=e=>{
-      const d=e.data;
-      if(typeof d==='string' && d.includes('uciok') && !ready){
-        ready=true; resolve();
-      }
-    };
-    engine.onerror=e=>reject(new Error('worker error'));
-    engine.postMessage('uci');
-    setTimeout(()=>{ if(!ready) reject(new Error('timeout')); }, 10000);
-  });
-}
-
-function evaluate(fen, depth=6){
-  return new Promise((resolve)=>{
-    let score=null, done=false;
-    engine.onmessage=e=>{
-      const l=e.data;
-      if(typeof l==='string'){
-        if(l.includes('score')){
-          const m=l.match(/score (cp|mate) (-?\d+)/);
-          if(m){
-            let v=parseInt(m[2]);
-            if(m[1]==='mate') v = v>0 ? 10000 : -10000;
-            score=v;
-          }
+// Lichess API - مع إعادة محاولة ذكية
+async function lichessEval(fen){
+  const url=`https://lichess.org/api/cloud-eval?fen=${encodeURIComponent(fen)}`;
+  for(let attempt=0; attempt<5; attempt++){
+    try{
+      const r=await fetch(url);
+      if(r.status===200){
+        const d=await r.json();
+        const pvs=d.pvs||[];
+        if(pvs.length){
+          let v=null;
+          if(pvs[0].cp!==undefined) v=pvs[0].cp;
+          else if(pvs[0].mate!==undefined) v=pvs[0].mate>0?10000:-10000;
+          if(v===null) return null;
+          const turn=fen.split(' ')[1];
+          return turn==='b'? -v : v;
         }
-        if(l.startsWith('bestmove') && !done){
-          done=true;
-          resolve(score);
-        }
+        return null;
       }
-    };
-    engine.postMessage(`position fen ${fen}`);
-    engine.postMessage(`go depth ${depth}`);
-    setTimeout(()=>{ if(!done){ done=true; resolve(score); } }, 4000);
-  });
+      if(r.status===429){
+        await new Promise(res=>setTimeout(res,2000));
+        continue;
+      }
+      return null;
+    }catch(e){
+      await new Promise(res=>setTimeout(res,1000));
+    }
+  }
+  return null;
 }
 
 function classify(diff){
@@ -287,27 +264,25 @@ async function start(){
     els.push(div);
   });
 
-  status.textContent='⏳ تحميل المحرك...';
-  try{
-    if(!engine) await initEngine();
-  }catch(err){
-    status.textContent='❌ فشل تحميل المحرك: '+err.message;
-    btn.disabled=false; return;
-  }
-
   status.textContent=`⏳ تحليل ${moves.length} نقلة...`;
+
   let prevEv=0;
   const diffsW=[], diffsB=[];
 
+  // تحليل بالتتابع + تأخير 1.1 ثانية بين كل طلب (55 طلب/دقيقة، أقل من حد Lichess 60)
   for(let i=0;i<moves.length;i++){
-    let ev = await evaluate(moves[i].fen, 6);
-    if(ev===null) ev=prevEv;
+    let ev=await lichessEval(moves[i].fen);
+    if(ev===null){
+      ev=prevEv; // قيمة احتياطية (نفس التقييم السابق)
+      moves[i].cls='pending';
+    } else {
+      const diff=Math.abs(ev-prevEv);
+      moves[i].diff=diff;
+      moves[i].cls=classify(diff);
+      if(i%2===0) diffsW.push(diff); else diffsB.push(diff);
+      prevEv=ev;
+    }
     moves[i].eval=ev;
-    const diff=Math.abs(ev-prevEv);
-    moves[i].diff=diff;
-    moves[i].cls=classify(diff);
-    if(i%2===0) diffsW.push(diff); else diffsB.push(diff);
-    prevEv=ev;
 
     const d=els[i];
     d.className='move '+moves[i].cls;
@@ -318,6 +293,8 @@ async function start(){
 
     status.textContent=`⏳ تحليل ${i+1}/${moves.length}...`;
     updateEvalBar(moves[i].cls, `${i+1}. ${moves[i].move}  ${sign(moves[i].cls)} ${label(moves[i].cls).split(' ')[1]}`);
+
+    await new Promise(r=>setTimeout(r,1100));
   }
 
   const accW=calcAccuracy(diffsW);
@@ -338,4 +315,4 @@ async function start(){
 }
 </script>
 </body>
-</html> 
+</html>
