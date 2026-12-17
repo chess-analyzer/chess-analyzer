@@ -140,7 +140,7 @@ async function initEngine(){
   });
 }
 
-// ✅ تقييم من منظور الأبيض دائماً (بـ cp)
+// ✅ تقييم من منظور الأبيض (cp)
 function evaluate(fen, depth=6){
   return new Promise((resolve)=>{
     let score=null, done=false;
@@ -153,7 +153,7 @@ function evaluate(fen, depth=6){
             let v=parseInt(m[2]);
             if(m[1]==='mate') v = v>0 ? 10000 : -10000;
             const turn = fen.split(' ')[1];
-            if(turn === 'b') v = -v; // من منظور الأبيض
+            if(turn === 'b') v = -v;
             score=v;
           }
         }
@@ -166,7 +166,6 @@ function evaluate(fen, depth=6){
   });
 }
 
-// ✅ تحويل التقييم لنص مقروء (مثل: +1.5 أو M3)
 function evalText(v){
   if(v===null) return '?';
   if(v>=9999) return 'M'+(10000-v);
@@ -174,25 +173,25 @@ function evalText(v){
   return (v>=0?'+':'')+(v/100).toFixed(2);
 }
 
-// ✅ حساب "خسارة التقييم" للاعب اللي لعب النقلة (مثل Chess.com)
+// ✅ حساب الخسارة الصحيح: نقارن تقييم ما بعد النقلة بتقييم ما قبلها، من منظور اللاعب
 function calcLoss(prevEv, currentEv, isWhiteMove){
-  // التقييم دائماً من منظور الأبيض
+  if(prevEv===null || currentEv===null) return 0;
   if(isWhiteMove){
-    // الأبيض لعب: الخسارة = نقصان التقييم (إذا نقص = خسر)
+    // الأبيض لعب: خسر إذا انخفض التقييم
     return Math.max(0, prevEv - currentEv);
   } else {
-    // الأسود لعب: الخسارة = زيادة التقييم (إذا زاد = خسر الأسود)
+    // الأسود لعب: خسر إذا ارتفع التقييم (لصالح الأبيض)
     return Math.max(0, currentEv - prevEv);
   }
 }
 
-// ✅ تصنيف النقلة مثل Chess.com
+// ✅ تصنيف النقلة حسب الخسارة (مثل Chess.com)
 function classify(loss){
-  if(loss >= 300) return 'blunder';      // خطأ فادح
-  if(loss >= 150) return 'mistake';      // خطأ
-  if(loss >= 50) return 'inaccuracy';    // عدم دقة
-  if(loss < 10) return 'best';           // أفضل نقلة
-  return 'good';                          // جيد
+  if(loss >= 300) return 'blunder';
+  if(loss >= 150) return 'mistake';
+  if(loss >= 50) return 'inaccuracy';
+  if(loss < 15) return 'best';
+  return 'good';
 }
 
 function label(c){ return {blunder:'💥 Blunder',mistake:'❌ Mistake',inaccuracy:'⚠️ Inaccuracy',good:'✅ Good',brilliant:'✨ Brilliant',best:'⭐ Best',pending:'⏳ ...'}[c]; }
@@ -204,20 +203,20 @@ function copyText(txt, btn){
   }).catch(()=>{});
 }
 
-// ✅ حساب دقة اللاعب (مثل Chess.com - تقريبي)
+// ✅ حساب الدقة (تقريبي مثل Chess.com)
 function calcAccuracy(losses){
   if(!losses.length) return 0;
   let total=0;
   for(const loss of losses){
     let acc;
     if(loss === 0) acc = 100;
-    else if(loss <= 10) acc = 95;
-    else if(loss <= 25) acc = 88;
-    else if(loss <= 50) acc = 80;
-    else if(loss <= 100) acc = 70;
-    else if(loss <= 150) acc = 60;
-    else if(loss <= 300) acc = 45;
-    else acc = 20;
+    else if(loss <= 10) acc = 96;
+    else if(loss <= 25) acc = 90;
+    else if(loss <= 50) acc = 82;
+    else if(loss <= 100) acc = 72;
+    else if(loss <= 150) acc = 62;
+    else if(loss <= 300) acc = 48;
+    else acc = 25;
     total += acc;
   }
   return Math.round(total / losses.length);
@@ -270,8 +269,8 @@ async function start(){
   }
 
   status.textContent=`⏳ تحليل ${moves.length} نقلة...`;
-  let prevEv=0;
   const lossesW=[], lossesB=[];
+  let prevEv = 0; // تقييم بداية المباراة = 0
 
   for(let i=0;i<moves.length;i++){
     let ev=await evaluate(moves[i].fen, 6);
@@ -279,7 +278,6 @@ async function start(){
     moves[i].eval=ev;
     moves[i].evalText=evalText(ev);
 
-    // ✅ حساب خسارة التقييم بناءً على اللاعب اللي لعب
     const isWhiteMove = (i % 2 === 0);
     const loss = calcLoss(prevEv, ev, isWhiteMove);
     moves[i].loss = loss;
