@@ -2,242 +2,475 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Learn Chess — تشخيص المستوى الاحترافي</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>💛 اختبار الصداقة</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Segoe UI',sans-serif;min-height:100vh;background:#0f172a;color:#e2e8f0;display:flex;align-items:center;justify-content:center;padding:16px}
-.container{width:100%;max-width:540px;background:#1e293b;border:1px solid #334155;border-radius:18px;padding:24px 20px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-.header{text-align:center;margin-bottom:16px}.logo{font-size:42px}
-h1{font-size:23px;color:#f1f5f9}.subtitle{font-size:13px;color:#94a3b8;margin-top:4px;line-height:1.7}
-.progressWrap{height:8px;background:#0f172a;border-radius:99px;overflow:hidden;margin:16px 0 6px}
-.progress{height:100%;width:0;background:linear-gradient(90deg,#3b82f6,#22c55e);transition:.4s}
-.stepText{text-align:center;font-size:12px;color:#94a3b8;margin-bottom:18px}
-.step{display:none;animation:fade .35s}.step.active{display:block}
-@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-h2{font-size:19px;margin-bottom:6px;color:#f1f5f9}
-.desc{font-size:13px;color:#94a3b8;line-height:1.7;margin-bottom:16px}
-label{display:block;font-size:13px;font-weight:600;margin-bottom:7px;color:#cbd5e1}
-input{width:100%;padding:13px 14px;background:#0f172a;border:1.5px solid #334155;border-radius:11px;color:#fff;font-size:16px;outline:none;font-family:inherit}
-input:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.2)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-.choice{padding:15px 8px;background:#0f172a;border:1.5px solid #334155;border-radius:13px;color:#e2e8f0;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:.2s;text-align:center}
-.choice small{display:block;font-size:11px;color:#94a3b8;font-weight:400;margin-top:4px;line-height:1.5}
-.choice:hover{border-color:#3b82f6;transform:translateY(-2px)}
-.choice.selected{background:#1d4ed8;border-color:#60a5fa;color:#fff}
-.choice.selected small{color:#dbeafe}
-.rangeVal{text-align:center;font-size:38px;font-weight:900;color:#60a5fa;margin:10px 0}
-input[type=range]{padding:0;accent-color:#3b82f6}
-.nav{display:flex;gap:10px;margin-top:22px}
-.btn{flex:1;padding:14px;background:linear-gradient(135deg,#3b82f6,#2563eb);border:none;border-radius:11px;color:#fff;font-size:16px;font-weight:bold;cursor:pointer;font-family:inherit}
-.btn:disabled{background:#475569;cursor:not-allowed}
-.back{flex:0 0 90px;background:#334155}
-.info{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:13px;font-size:13px;color:#94a3b8;line-height:1.9;margin-top:16px}
-.footer{text-align:center;font-size:11px;color:#64748b;margin-top:18px}
-.result{position:fixed;inset:0;background:rgba(15,23,42,.98);display:none;align-items:center;justify-content:center;padding:18px;z-index:100}
-.result.show{display:flex}
-.resultBox{max-width:480px;width:100%;background:#1e293b;border:1px solid #334155;border-radius:18px;padding:26px 20px;text-align:center;position:relative;overflow:hidden;animation:pop .5s cubic-bezier(.3,1.4,.5,1)}
-@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
-.pointer{position:absolute;font-size:52px;top:28px;left:18px;animation:bob .7s ease-in-out infinite;z-index:2}
-@keyframes bob{0%,100%{transform:translateX(0) rotate(-8deg)}50%{transform:translateX(14px) rotate(8deg)}}
-.cat{font-size:125px;display:block;line-height:1.15;animation:shake .28s ease-in-out infinite;filter:drop-shadow(0 0 22px rgba(59,130,246,.45))}
-@keyframes shake{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-11px) rotate(4deg)}}
-.laughText{font-size:30px;font-weight:900;color:#f87171;margin:12px 0 8px;text-shadow:0 0 22px rgba(248,113,113,.7)}
-.laughSub{font-size:15px;color:#cbd5e1;line-height:1.9;margin-bottom:18px}
-.again{padding:13px 30px;background:linear-gradient(135deg,#ef4444,#dc2626);border:none;border-radius:11px;color:#fff;font-size:15px;font-weight:bold;cursor:pointer;font-family:inherit}
+body{
+  font-family:'Segoe UI',sans-serif;
+  min-height:100vh;
+  background:linear-gradient(160deg,#fff7ed 0%,#ffedd5 50%,#fed7aa 100%);
+  color:#431407;
+  display:flex;align-items:center;justify-content:center;
+  padding:20px 14px;
+  overflow-x:hidden;
+}
+.container{width:100%;max-width:560px}
+.card{
+  background:#fff;
+  border-radius:22px;
+  padding:28px 22px;
+  box-shadow:0 20px 50px rgba(180,83,9,.18);
+  border:2px solid #fed7aa;
+}
+h1{text-align:center;font-size:24px;color:#c2410c;margin-bottom:6px}
+.sub{text-align:center;font-size:13px;color:#9a3412;margin-bottom:20px;line-height:1.6}
+.field{margin-bottom:14px}
+label{display:block;font-size:13px;font-weight:bold;color:#7c2d12;margin-bottom:6px}
+input,textarea,select{
+  width:100%;padding:12px 14px;
+  background:#fffbf5;border:2px solid #fed7aa;border-radius:12px;
+  color:#431407;font-size:14px;font-family:inherit;outline:none;transition:border .2s;
+}
+input:focus,textarea:focus,select:focus{border-color:#f97316}
+textarea{resize:vertical;min-height:70px}
+.qBlock{
+  background:#fff7ed;border:2px dashed #fdba74;
+  border-radius:14px;padding:14px;margin-bottom:14px;position:relative;
+}
+.qBlock .qNum{
+  position:absolute;top:-10px;right:14px;
+  background:#f97316;color:#fff;font-size:11px;font-weight:bold;
+  padding:2px 10px;border-radius:10px;
+}
+.removeQ{
+  position:absolute;top:-10px;left:14px;
+  background:#dc2626;color:#fff;border:none;border-radius:50%;
+  width:24px;height:24px;font-size:14px;cursor:pointer;line-height:1;
+}
+.optRow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.optRow input{padding:9px 10px;font-size:13px}
+.correctRow{
+  margin-top:8px;
+  display:flex;align-items:center;gap:8px;
+  font-size:12px;color:#7c2d12;
+}
+.correctRow select{flex:1;padding:8px 10px;font-size:13px}
+.btn{
+  width:100%;padding:14px;margin-top:10px;
+  background:linear-gradient(135deg,#f97316,#ea580c);
+  border:none;border-radius:12px;color:#fff;
+  font-size:16px;font-weight:bold;cursor:pointer;font-family:inherit;
+  transition:transform .15s, box-shadow .15s;
+  box-shadow:0 8px 20px rgba(234,88,12,.35);
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(234,88,12,.45)}
+.btn.ghost{background:#fff;color:#c2410c;border:2px solid #fdba74;box-shadow:none}
+.btn.ghost:hover{background:#fff7ed;box-shadow:none}
+.hidden{display:none}
+
+.progress{text-align:center;font-size:13px;color:#9a3412;margin-bottom:10px;font-weight:bold}
+.qTitle{font-size:18px;font-weight:bold;color:#7c2d12;text-align:center;margin:10px 0 16px}
+.optBtn{
+  width:100%;padding:14px;margin-bottom:10px;
+  background:#fffbf5;border:2px solid #fdba74;border-radius:12px;
+  color:#431407;font-size:15px;font-family:inherit;cursor:pointer;
+  transition:all .15s;text-align:right;
+}
+.optBtn:hover{border-color:#f97316;background:#fff7ed;transform:translateX(-4px)}
+.optBtn.selected{background:#fed7aa;border-color:#f97316;font-weight:bold}
+
+/* النتيجة */
+.resultBox{text-align:center}
+.bigScore{
+  font-size:64px;font-weight:900;
+  background:linear-gradient(135deg,#f97316,#ea580c,#dc2626);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+  line-height:1;
+}
+.bigScore span{font-size:24px;color:#9a3412;-webkit-text-fill-color:#9a3412}
+.badge{
+  display:inline-block;margin:10px 0;padding:8px 18px;
+  border-radius:20px;font-size:14px;font-weight:bold;
+}
+.badge-gold{background:#fef3c7;color:#92400e;border:2px solid #fbbf24}
+.badge-silver{background:#f1f5f9;color:#475569;border:2px solid #cbd5e1}
+.badge-bronze{background:#ffedd5;color:#9a3412;border:2px solid #fdba74}
+.badge-low{background:#fee2e2;color:#991b1b;border:2px solid #fca5a5}
+.message{
+  font-size:15px;color:#7c2d12;line-height:1.8;
+  margin:14px 0;padding:14px;
+  background:#fff7ed;border-radius:12px;border:1px dashed #fdba74;
+}
+.answerItem{
+  text-align:right;padding:10px 12px;margin-bottom:8px;
+  border-radius:10px;font-size:13px;
+}
+.answerItem.correct{background:#dcfce7;border-right:4px solid #22c55e}
+.answerItem.wrong{background:#fee2e2;border-right:4px solid #ef4444}
+.answerItem b{color:#431407}
+.answerItem small{display:block;color:#7c2d12;margin-top:4px}
+.stars{text-align:center;font-size:32px;margin:8px 0;letter-spacing:4px}
+.shareBox{
+  display:flex;gap:8px;margin-top:14px;
+}
+.shareBox .btn{flex:1}
 </style>
 </head>
 <body>
-<div class="container" id="box">
-<div class="header">
-<div class="logo">♟️</div>
-<h1>Learn Chess Academy</h1>
-<p class="subtitle">نظام تشخيص المستوى الاحترافي<br>تحليل الإيلو • الافتتاحيات • التكتيك • إدارة الوقت • خطة تطوير شخصية</p>
-</div>
+<div class="container">
 
-<div class="progressWrap"><div class="progress" id="progress"></div></div>
-<div class="stepText" id="stepText"></div>
+  <!-- ====== شاشة إنشاء الاختبار ====== -->
+  <div class="card" id="creatorScreen">
+    <h1>💛 اختبار الصداقة</h1>
+    <p class="sub">اكتب أسئلة اختبار الصداقة، والصديق يجاوب، ويطلع له تقرير كامل</p>
 
-<!-- 1 -->
-<section class="step">
-<h2>👤 البيانات الأساسية</h2>
-<p class="desc">نستخدم هذه البيانات لبناء ملف اللاعب ومقارنة مستواك بمتوسط اللاعبين في فئتك العمرية.</p>
-<label>الاسم الكامل</label>
-<input id="name" placeholder="مثال: أحمد">
-<div style="height:14px"></div>
-<label>العمر</label>
-<input id="age" type="number" min="5" max="100" placeholder="مثال: 18">
-<div class="info">📌 سيتم تحليل: سرعة التعلم المتوقعة، قابلية تطوير الحساب، والفئة التنافسية المناسبة.</div>
-</section>
+    <div class="field">
+      <label>اسم الاختبار (مثال: هل أنت صديق حقيقي؟)</label>
+      <input type="text" id="quizTitle" placeholder="اختبار الصداقة">
+    </div>
 
-<!-- 2 -->
-<section class="step">
-<h2>⚧ الجنس</h2>
-<p class="desc">لأغراض إحصائية ومقارنة النتائج ضمن قاعدة بيانات الأكاديمية.</p>
-<div class="grid">
-<button class="choice" data-k="gender" data-v="ذكر">👨 ذكر<small>Male</small></button>
-<button class="choice" data-k="gender" data-v="أنثى">👩 أنثى<small>Female</small></button>
-</div>
-</section>
+    <div class="field">
+      <label>اسمك</label>
+      <input type="text" id="creatorName" placeholder="اسمك">
+    </div>
 
-<!-- 3 -->
-<section class="step">
-<h2>📈 ما هو الإيلو الحالي؟</h2>
-<p class="desc">حرّك المؤشر إلى تقييمك الحالي على Chess.com أو Lichess. إذا لم يكن لديك تقييم، اختر 400.</p>
-<div class="rangeVal" id="eloVal">800</div>
-<input type="range" id="elo" min="100" max="3000" step="50" value="800">
-<div class="grid3" style="margin-top:14px">
-<button class="choice" onclick="setElo(400)">400<small>مبتدئ</small></button>
-<button class="choice" onclick="setElo(1200)">1200<small>متوسط</small></button>
-<button class="choice" onclick="setElo(2000)">2000<small>متقدم</small></button>
-</div>
-</section>
+    <div class="field">
+      <label>اسم الصديق (اختياري)</label>
+      <input type="text" id="friendName" placeholder="اسم الصديق">
+    </div>
 
-<!-- 4 -->
-<section class="step">
-<h2>⏳ منذ متى تلعب الشطرنج؟</h2>
-<p class="desc">الخبرة الزمنية عامل أساسي في تقييم منحنى التطور المتوقع.</p>
-<div class="grid">
-<button class="choice" data-k="exp" data-v="أقل من شهر">🌱 أقل من شهر</button>
-<button class="choice" data-k="exp" data-v="عدة أشهر">📅 عدة أشهر</button>
-<button class="choice" data-k="exp" data-v="سنة إلى 3 سنوات">♟️ 1 - 3 سنوات</button>
-<button class="choice" data-k="exp" data-v="أكثر من 3 سنوات">🏆 أكثر من 3 سنوات</button>
-</div>
-</section>
+    <div class="field">
+      <label>عدد الأسئلة</label>
+      <select id="qCount" onchange="buildQuestions()">
+        <option value="3">3 أسئلة</option>
+        <option value="4">4 أسئلة</option>
+        <option value="5" selected>5 أسئلة</option>
+        <option value="6">6 أسئلة</option>
+        <option value="8">8 أسئلة</option>
+        <option value="10">10 أسئلة</option>
+      </select>
+    </div>
 
-<!-- 5 -->
-<section class="step">
-<h2>🎯 ما هو هدفك؟</h2>
-<p class="desc">سنبني خطة التدريب بناءً على الهدف: افتتاحيات، تكتيك، نهايات، أو تحليل مباريات.</p>
-<div class="grid">
-<button class="choice" data-k="goal" data-v="أصل 1000">🎯 أصل 1000<small>الخروج من المبتدئين</small></button>
-<button class="choice" data-k="goal" data-v="أصل 1500">🔥 أصل 1500<small>مستوى تنافسي</small></button>
-<button class="choice" data-k="goal" data-v="أصل 2000">👑 أصل 2000<small>لاعب متقدم</small></button>
-<button class="choice" data-k="goal" data-v="أصير أستاذ">🏅 أصير أستاذ<small>FM / IM / GM</small></button>
-</div>
-</section>
+    <div id="questionsContainer"></div>
 
-<!-- 6 -->
-<section class="step">
-<h2>📚 ما هو افتتاحك المفضل؟</h2>
-<p class="desc">يساعدنا هذا على تقييم أسلوبك: هجومي، موضعي، أو تكتيكي.</p>
-<div class="grid">
-<button class="choice" data-k="opening" data-v="e4">⚔️ 1.e4<small>لعب مفتوح وهجومي</small></button>
-<button class="choice" data-k="opening" data-v="d4">🏰 1.d4<small>لعب موضعي</small></button>
-<button class="choice" data-k="opening" data-v="لندن">🧱 لندن سيستم<small>نظام ثابت</small></button>
-<button class="choice" data-k="opening" data-v="ما بعرف">🤷 ما بعرف<small>ألعب على البركة</small></button>
-</div>
-</section>
+    <button class="btn" onclick="generateQuiz()">🎁 إنشاء الاختبار</button>
+  </div>
 
-<!-- 7 -->
-<section class="step">
-<h2>🧩 أين تخسر مبارياتك غالباً؟</h2>
-<p class="desc">تشخيص نقطة الضعف هو أول خطوة في خطة التطوير الاحترافية.</p>
-<div class="grid">
-<button class="choice" data-k="weak" data-v="بلاندر">💥 بلاندر<small>أعطي قطعة ببلاش</small></button>
-<button class="choice" data-k="weak" data-v="الوقت">⏰ الوقت<small>أخسر على الساعة</small></button>
-<button class="choice" data-k="weak" data-v="النهايات">🏁 النهايات<small>أضيع الفوز</small></button>
-<button class="choice" data-k="weak" data-v="الافتتاح">📖 الافتتاح<small>أطلع خسران من البداية</small></button>
-</div>
-</section>
+  <!-- ====== شاشة رابط المشاركة ====== -->
+  <div class="card hidden" id="linkScreen">
+    <h1>✅ الاختبار جاهز!</h1>
+    <p class="sub">انسخ الرابط وأرسله لصديقك، أو شاركه مباشرة</p>
+    <div class="field">
+      <label>الرابط</label>
+      <input type="text" id="shareLink" readonly onclick="this.select()">
+    </div>
+    <button class="btn" onclick="copyLink()">📋 نسخ الرابط</button>
+    <button class="btn ghost" onclick="previewQuiz()">👀 تجربة الاختبار بنفسك</button>
+    <button class="btn ghost" onclick="backToCreator()">↩️ رجوع</button>
+  </div>
 
-<!-- 8 -->
-<section class="step">
-<h2>🕐 كم تتدرب يومياً؟</h2>
-<p class="desc">تشمل المباريات، الألغاز التكتيكية، دراسة الافتتاحيات، وتحليل الأخطاء.</p>
-<div class="grid">
-<button class="choice" data-k="train" data-v="ما بتدرب">😴 ما بتدرب<small>بس بلعب</small></button>
-<button class="choice" data-k="train" data-v="أقل من ساعة">⏱️ أقل من ساعة</button>
-<button class="choice" data-k="train" data-v="1-3 ساعات">🔥 1 - 3 ساعات</button>
-<button class="choice" data-k="train" data-v="أكثر من 3 ساعات">👑 أكثر من 3 ساعات</button>
-</div>
-<div class="info">✅ بعد الضغط على «إصدار التشخيص» سيقوم النظام بمعالجة جميع البيانات وإصدار تقريرك النهائي.</div>
-</section>
+  <!-- ====== شاشة الصديق (الإجابة) ====== -->
+  <div class="card hidden" id="playerScreen">
+    <h1 id="playerQuizTitle">💛 اختبار الصداقة</h1>
+    <p class="sub" id="playerInfo"></p>
+    <div class="progress" id="progress"></div>
+    <div class="qTitle" id="qTitle"></div>
+    <div id="optionsContainer"></div>
+    <button class="btn" id="nextBtn" onclick="submitAnswer()" disabled>التالي</button>
+  </div>
 
-<div class="nav">
-<button class="btn back" id="backBtn" onclick="move(-1)">رجوع</button>
-<button class="btn" id="nextBtn" onclick="move(1)">التالي ←</button>
-</div>
-<div class="footer">Learn Chess Academy © — Professional Player Diagnosis System</div>
-</div>
+  <!-- ====== شاشة النتيجة ====== -->
+  <div class="card hidden" id="resultScreen">
+    <div class="resultBox">
+      <h1 id="resultTitle">نتيجتك</h1>
+      <div class="bigScore" id="bigScore">0<span>/100</span></div>
+      <div class="stars" id="starsRow"></div>
+      <div class="badge" id="badgeBox"></div>
+      <div class="message" id="resultMessage"></div>
+      <div id="answersBreakdown"></div>
+      <div class="shareBox">
+        <button class="btn" onclick="copyResult()">📋 نسخ النتيجة</button>
+        <button class="btn ghost" onclick="restartPlayer()">🔄 إعادة</button>
+      </div>
+    </div>
+  </div>
 
-<div class="result" id="result">
-<div class="resultBox">
-<div class="pointer">👉</div>
-<span class="cat">😹</span>
-<div class="laughText">عمرك مش هتتعلم</div>
-<div class="laughSub" id="laughSub"></div>
-<button class="again" onclick="location.reload()">🔄 جرب تاني</button>
-</div>
 </div>
 
 <script>
-let step=0;
-const steps=[...document.querySelectorAll('.step')];
-const data={};
-document.querySelectorAll('.choice[data-k]').forEach(b=>{
-b.onclick=()=>{
-document.querySelectorAll(`.choice[data-k="${b.dataset.k}"]`).forEach(x=>x.classList.remove('selected'));
-b.classList.add('selected');data[b.dataset.k]=b.dataset.v;
-setTimeout(()=>move(1),250);
-};
-});
-const elo=document.getElementById('elo');
-elo.oninput=()=>document.getElementById('eloVal').textContent=elo.value;
-function setElo(v){elo.value=v;elo.oninput();}
-function render(){
-steps.forEach((s,i)=>s.classList.toggle('active',i===step));
-document.getElementById('progress').style.width=((step+1)/steps.length*100)+'%';
-document.getElementById('stepText').textContent=`الخطوة ${step+1} من ${steps.length}`;
-document.getElementById('backBtn').style.visibility=step?'visible':'hidden';
-document.getElementById('nextBtn').textContent=step===steps.length-1?'🔍 إصدار التشخيص النهائي':'التالي ←';
+// ============ البيانات ============
+let quiz = null;
+let answers = [];
+let currentIndex = 0;
+let selectedOption = null;
+
+// ============ بناء الأسئلة في الإنشاء ============
+function buildQuestions(){
+  const count = parseInt(document.getElementById('qCount').value);
+  const container = document.getElementById('questionsContainer');
+  container.innerHTML = '';
+
+  for(let i = 0; i < count; i++){
+    container.appendChild(createQuestionBlock(i+1));
+  }
 }
-function valid(){
-if(step===0)return document.getElementById('name').value.trim()&&document.getElementById('age').value;
-if(step===1)return data.gender;
-if(step===2)return true;
-return data[['exp','goal','opening','weak','train'][step-3]];
+
+function createQuestionBlock(num){
+  const block = document.createElement('div');
+  block.className = 'qBlock';
+  block.innerHTML = `
+    <span class="qNum">سؤال ${num}</span>
+    <button class="removeQ" onclick="this.parentElement.remove()" title="حذف">×</button>
+    <div class="field">
+      <label>السؤال</label>
+      <input type="text" class="q-input" placeholder="مثال: ما هو لوني المفضل؟">
+    </div>
+    <div class="optRow">
+      <input type="text" class="opt-input" placeholder="خيار 1">
+      <input type="text" class="opt-input" placeholder="خيار 2">
+      <input type="text" class="opt-input" placeholder="خيار 3">
+      <input type="text" class="opt-input" placeholder="خيار 4">
+    </div>
+    <div class="correctRow">
+      <span>الإجابة الصحيحة:</span>
+      <select class="correct-select">
+        <option value="0">خيار 1</option>
+        <option value="1">خيار 2</option>
+        <option value="2">خيار 3</option>
+        <option value="3">خيار 4</option>
+      </select>
+    </div>
+  `;
+  return block;
 }
-function move(d){
-if(d>0&&!valid()){alert('اختر / املأ المطلوب أولاً');return;}
-if(d>0&&step===steps.length-1)return finish();
-step=Math.max(0,Math.min(steps.length-1,step+d));render();
+
+// ============ إنشاء الاختبار ============
+function generateQuiz(){
+  const title = document.getElementById('quizTitle').value.trim() || 'اختبار الصداقة';
+  const creator = document.getElementById('creatorName').value.trim() || 'شخص';
+  const friend = document.getElementById('friendName').value.trim() || '';
+
+  const blocks = document.querySelectorAll('.qBlock');
+  if(blocks.length === 0){
+    alert('أضف أسئلة أولاً');
+    return;
+  }
+
+  const questions = [];
+  for(const block of blocks){
+    const qText = block.querySelector('.q-input').value.trim();
+    const opts = [...block.querySelectorAll('.opt-input')].map(i => i.value.trim());
+    const correct = parseInt(block.querySelector('.correct-select').value);
+
+    if(!qText){
+      alert('عبّي كل الأسئلة');
+      return;
+    }
+    const filledOpts = opts.filter(o => o);
+    if(filledOpts.length < 2){
+      alert('كل سؤال يحتاج خيارين على الأقل');
+      return;
+    }
+    if(!opts[correct]){
+      alert('الإجابة الصحيحة يجب أن تكون خياراً معبّأ');
+      return;
+    }
+
+    questions.push({
+      text: qText,
+      options: opts.filter(o => o),
+      correct: correct
+    });
+  }
+
+  quiz = { title, creator, friend, questions };
+
+  // تشفير البيانات في الرابط (Base64)
+  const encoded = btoa(encodeURIComponent(JSON.stringify(quiz)));
+  const url = location.origin + location.pathname + '?q=' + encoded;
+  document.getElementById('shareLink').value = url;
+
+  document.getElementById('creatorScreen').classList.add('hidden');
+  document.getElementById('linkScreen').classList.remove('hidden');
 }
-let audioCtx,laughTimer;
-function playCatLaugh(){
-try{
-audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
-audioCtx.resume();
-let t=audioCtx.currentTime+.05;
-for(let i=0;i<7;i++){
-const o=audioCtx.createOscillator(),g=audioCtx.createGain(),f=650+Math.random()*250;
-o.type='sawtooth';
-o.frequency.setValueAtTime(f,t);
-o.frequency.linearRampToValueAtTime(f*1.5,t+.07);
-o.frequency.linearRampToValueAtTime(f*.65,t+.16);
-g.gain.setValueAtTime(0,t);
-g.gain.linearRampToValueAtTime(.08,t+.02);
-g.gain.exponentialRampToValueAtTime(.001,t+.18);
-o.connect(g).connect(audioCtx.destination);
-o.start(t);o.stop(t+.2);t+=.21;
+
+function copyLink(){
+  const input = document.getElementById('shareLink');
+  input.select();
+  navigator.clipboard.writeText(input.value).then(() => {
+    alert('✅ تم نسخ الرابط!');
+  }).catch(() => {
+    document.execCommand('copy');
+    alert('✅ تم نسخ الرابط!');
+  });
 }
-}catch(e){}
+
+function previewQuiz(){
+  const encoded = btoa(encodeURIComponent(JSON.stringify(quiz)));
+  location.search = '?q=' + encoded;
 }
-function finish(){
-const btn=document.getElementById('nextBtn');
-btn.disabled=true;btn.textContent='⏳ جاري تحليل الإيلو والتكتيك والافتتاحيات...';
-setTimeout(()=>{
-const name=document.getElementById('name').value.trim();
-const age=document.getElementById('age').value;
-document.getElementById('laughSub').innerHTML=
-`يا ${name} 😂<br>عمرك ${age} سنة، إيلوك ${elo.value}، وهدفك ${data.goal}؟<br>القطة قرأت التقرير كامل... ولسا عم تضحك 😹👈`;
-document.getElementById('result').classList.add('show');
-playCatLaugh();
-laughTimer=setInterval(playCatLaugh,2600);
-},1800);
+
+function backToCreator(){
+  document.getElementById('linkScreen').classList.add('hidden');
+  document.getElementById('creatorScreen').classList.remove('hidden');
 }
-render();
+
+// ============ شاشة الصديق ============
+function loadQuizFromURL(){
+  const params = new URLSearchParams(location.search);
+  const encoded = params.get('q');
+  if(!encoded) return false;
+
+  try {
+    quiz = JSON.parse(decodeURIComponent(atob(encoded)));
+    return true;
+  } catch(e){
+    alert('الرابط غير صالح');
+    return false;
+  }
+}
+
+function startPlayerQuiz(){
+  document.getElementById('creatorScreen').classList.add('hidden');
+  document.getElementById('linkScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.add('hidden');
+  document.getElementById('playerScreen').classList.remove('hidden');
+
+  document.getElementById('playerQuizTitle').textContent = '💛 ' + quiz.title;
+  let info = `من ${quiz.creator}`;
+  if(quiz.friend) info += ` — إلى ${quiz.friend}`;
+  document.getElementById('playerInfo').textContent = info;
+
+  answers = [];
+  currentIndex = 0;
+  selectedOption = null;
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q = quiz.questions[currentIndex];
+  document.getElementById('progress').textContent = `السؤال ${currentIndex+1} من ${quiz.questions.length}`;
+  document.getElementById('qTitle').textContent = q.text;
+
+  const container = document.getElementById('optionsContainer');
+  container.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'optBtn';
+    btn.textContent = opt;
+    btn.onclick = () => {
+      document.querySelectorAll('.optBtn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedOption = i;
+      document.getElementById('nextBtn').disabled = false;
+      document.getElementById('nextBtn').textContent = (currentIndex === quiz.questions.length - 1) ? '🎉 اعرض النتيجة' : 'التالي';
+    };
+    container.appendChild(btn);
+  });
+
+  document.getElementById('nextBtn').disabled = true;
+  document.getElementById('nextBtn').textContent = 'اختر إجابة';
+}
+
+function submitAnswer(){
+  if(selectedOption === null) return;
+
+  answers.push(selectedOption);
+  currentIndex++;
+
+  if(currentIndex >= quiz.questions.length){
+    showResult();
+  } else {
+    selectedOption = null;
+    renderQuestion();
+  }
+}
+
+// ============ النتيجة ============
+function showResult(){
+  document.getElementById('playerScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.remove('hidden');
+
+  let correctCount = 0;
+  quiz.questions.forEach((q, i) => {
+    if(answers[i] === q.correct) correctCount++;
+  });
+
+  const score = Math.round((correctCount / quiz.questions.length) * 100);
+  document.getElementById('bigScore').innerHTML = score + '<span>/100</span>';
+
+  // النجوم
+  const starCount = Math.round(score / 20);
+  document.getElementById('starsRow').textContent = '★'.repeat(starCount) + '☆'.repeat(5 - starCount);
+
+  // الشارة
+  const badge = document.getElementById('badgeBox');
+  let badgeText, badgeClass, message;
+  if(score >= 90){
+    badgeText = '💛 صديق حقيقي';
+    badgeClass = 'badge badge-gold';
+    message = `يا ${quiz.friend || 'صديقي'}، أنت صديق حقيقي! ${quiz.creator} يعرفك منيح، وأنت تعرف ${quiz.creator} أكثر. الصداقة الحقيقية نادرة، وأنت تمتلكها. 💛`;
+  } else if(score >= 70){
+    badgeText = '⭐ صديق مقرّب';
+    badgeClass = 'badge badge-silver';
+    message = `يا ${quiz.friend || 'صديقي'}، أنت قريب جداً من ${quiz.creator}. تعرفك كثير، لكن في تفاصيل صغيرة بعد بتقدر تتعرف أكثر.`;
+  } else if(score >= 50){
+    badgeText = '🌱 صديق جيد';
+    badgeClass = 'badge badge-bronze';
+    message = `يا ${quiz.friend || 'صديقي'}، تعرف ${quiz.creator} بشكل جيد، لكن في مجال تقرب أكثر. الصداقة تتحسن بالوقت والاهتمام.`;
+  } else {
+    badgeText = '😅 محتاج تعرّف أكثر';
+    badgeClass = 'badge badge-low';
+    message = `يا ${quiz.friend || 'صديقي'}، واضح إنه لسه في مجال تتعرف على ${quiz.creator} أكثر. الجيد إنك بدأت!`;
+  }
+  badge.textContent = badgeText;
+  badge.className = badgeClass;
+
+  document.getElementById('resultMessage').textContent = message;
+
+  // تفصيل الإجابات
+  const breakdown = document.getElementById('answersBreakdown');
+  breakdown.innerHTML = '<h3 style="color:#c2410c;margin:14px 0 8px;font-size:15px">📋 مراجعة إجاباتك</h3>';
+  quiz.questions.forEach((q, i) => {
+    const correct = answers[i] === q.correct;
+    const item = document.createElement('div');
+    item.className = 'answerItem ' + (correct ? 'correct' : 'wrong');
+    item.innerHTML = `
+      <b>${i+1}. ${q.text}</b>
+      <small>إجابتك: ${answers[i] !== undefined ? q.options[answers[i]] : 'لم تجب'}</small>
+      ${!correct ? `<small style="color:#dc2626">الإجابة الصحيحة: ${q.options[q.correct]}</small>` : ''}
+    `;
+    breakdown.appendChild(item);
+  });
+
+  window._lastScore = score;
+  window._lastBadge = badgeText;
+}
+
+function copyResult(){
+  const text = `نتيجتي في "${quiz.title}": ${window._lastScore}/100 — ${window._lastBadge}`;
+  navigator.clipboard.writeText(text).then(() => {
+    alert('✅ تم نسخ النتيجة!');
+  }).catch(() => {
+    alert(text);
+  });
+}
+
+function restartPlayer(){
+  document.getElementById('resultScreen').classList.add('hidden');
+  startPlayerQuiz();
+}
+
+// ============ التهيئة ============
+(function init(){
+  if(loadQuizFromURL()){
+    startPlayerQuiz();
+  } else {
+    buildQuestions();
+  }
+})();
 </script>
 </body>
 </html>
