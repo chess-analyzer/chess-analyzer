@@ -6,29 +6,14 @@
 <title>Chess Analyzer Pro</title>
 <style>
 *{box-sizing:border-box}
-body{
-  font-family:'Segoe UI',sans-serif;
-  max-width:850px; margin:0 auto; padding:12px;
-  background:linear-gradient(180deg,#121020 0%,#1e1b36 100%);
-  color:#eaeaff; overflow-y:auto; min-height:100vh;
-}
+body{font-family:'Segoe UI',sans-serif;max-width:850px;margin:0 auto;padding:12px;background:linear-gradient(180deg,#121020 0%,#1e1b36 100%);color:#eaeaff;overflow-y:auto;min-height:100vh}
 h1{text-align:center;color:#a78bfa;font-size:22px;margin-bottom:10px}
-textarea{
-  width:100%;height:85px;padding:10px;font-size:12px;
-  background:#241f45;color:#fff;border:2px solid #7c5cff;border-radius:10px;
-}
-button{
-  padding:10px 16px;font-size:13px;font-weight:bold;
-  background:linear-gradient(135deg,#7c5cff,#a855f7);
-  color:#fff;border:none;border-radius:10px;cursor:pointer;margin:3px;
-}
+textarea{width:100%;height:85px;padding:10px;font-size:12px;background:#241f45;color:#fff;border:2px solid #7c5cff;border-radius:10px}
+button{padding:10px 16px;font-size:13px;font-weight:bold;background:linear-gradient(135deg,#7c5cff,#a855f7);color:#fff;border:none;border-radius:10px;cursor:pointer;margin:3px}
 button:disabled{background:#3d3654;color:#888;cursor:not-allowed}
 #status{text-align:center;margin:8px 0;color:#b8b2d8;font-size:13px}
 
-#summary{
-  display:none; background:#241f45; border:1px solid #4c3d8f;
-  border-radius:12px; padding:12px; margin:10px 0; text-align:center;
-}
+#summary{display:none;background:#241f45;border:1px solid #4c3d8f;border-radius:12px;padding:12px;margin:10px 0;text-align:center}
 #summary h2{margin:0 0 8px;font-size:16px;color:#c084fc}
 .scoreRow{display:flex;justify-content:space-around;align-items:center;margin-top:6px}
 .scoreBox{flex:1}
@@ -39,41 +24,16 @@ button:disabled{background:#3d3654;color:#888;cursor:not-allowed}
 .barWrap{height:12px;background:#332b5c;border-radius:6px;overflow:hidden;margin:8px 0}
 .barFill{height:100%;background:linear-gradient(90deg,#4ade80,#60a5fa);transition:width .5s, background .5s}
 
-/* الرقعة 8x8 متساوية */
-#board{
-  width:min(92vw,380px);
-  height:min(92vw,380px);
-  margin:10px auto;
-  border:3px solid #7c5cff;
-  border-radius:10px;
-  overflow:hidden;
-  display:flex;
-  flex-wrap:wrap;
-}
-.sq{
-  width:12.5%;
-  height:12.5%;
-  display:flex; align-items:center; justify-content:center;
-  font-size:clamp(14px,5vw,28px);
-  line-height:1; user-select:none;
-}
+#board{width:min(92vw,380px);height:min(92vw,380px);margin:10px auto;border:3px solid #7c5cff;border-radius:10px;overflow:hidden;display:flex;flex-wrap:wrap}
+.sq{width:12.5%;height:12.5%;display:flex;align-items:center;justify-content:center;font-size:clamp(14px,5vw,28px);line-height:1;user-select:none}
 .light{background:#e8d8f5}
 .dark{background:#8e6bbf}
 .piece-w{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}
 .piece-b{color:#111;text-shadow:0 0 1px #fff}
 
 .controls{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;margin:8px 0}
-
-/* صندوق التقييم فوق الرقعة */
-#evalBar{
-  display:flex; justify-content:center; align-items:center;
-  gap:8px; margin:8px 0; min-height:44px;
-}
-#evalBox{
-  display:inline-block; padding:8px 18px; border-radius:10px;
-  font-weight:bold; font-size:15px; transition:all .3s;
-  box-shadow:0 0 10px rgba(0,0,0,.4);
-}
+#evalBar{display:flex;justify-content:center;align-items:center;gap:8px;margin:8px 0;min-height:44px}
+#evalBox{display:inline-block;padding:8px 18px;border-radius:10px;font-weight:bold;font-size:15px;transition:all .3s;box-shadow:0 0 10px rgba(0,0,0,.4)}
 .evb-best{background:#22c55e;color:#fff;box-shadow:0 0 14px #22c55e}
 .evb-good{background:#22c55e;color:#fff;box-shadow:0 0 14px #22c55e}
 .evb-brilliant{background:#06b6d4;color:#fff;box-shadow:0 0 14px #06b6d4}
@@ -83,14 +43,9 @@ button:disabled{background:#3d3654;color:#888;cursor:not-allowed}
 .evb-pending{background:#444;color:#fff}
 
 #results{max-height:42vh;overflow-y:auto;border:1px solid #4c3d8f;border-radius:10px;padding:5px;margin-top:10px;background:#1a1630}
-.move{
-  padding:8px;margin:4px 0;border-radius:7px;
-  display:flex;justify-content:space-between;align-items:center;
-  font-size:12px;color:#fff;cursor:pointer;
-}
+.move{padding:8px;margin:4px 0;border-radius:7px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#fff;cursor:pointer}
 .move:hover{opacity:.9}
 
-/* ألوان النقلات - الأخضر واضح جداً للنقلات الصح */
 .best{background:#15803d;border-right:5px solid #22c55e}
 .good{background:#166534;border-right:5px solid #22c55e}
 .brilliant{background:#155e75;border-right:5px solid #06b6d4}
@@ -103,11 +58,7 @@ button:disabled{background:#3d3654;color:#888;cursor:not-allowed}
 .eval{font-family:monospace;color:#e5e7eb;font-size:11px}
 .copybtn{background:#4c3d8f;font-size:11px;padding:3px 8px;margin-right:4px;border-radius:5px}
 
-/* مربع التقييم الملون بجانب كل نقلة */
-.badge{
-  display:inline-block; padding:3px 8px; border-radius:5px;
-  font-weight:bold; font-size:11px;
-}
+.badge{display:inline-block;padding:3px 8px;border-radius:5px;font-weight:bold;font-size:11px}
 .b-best{background:#22c55e;color:#fff}
 .b-good{background:#22c55e;color:#fff}
 .b-brilliant{background:#06b6d4;color:#fff}
@@ -205,21 +156,26 @@ function play(){ if(!moves.length) return; if(idx>=moves.length-1) idx=0; pause(
 function pause(){ if(timer){ clearInterval(timer); timer=null; } }
 function setSpeed(s){ speed=s; if(timer) play(); }
 
-function initEngine(){
+// تحميل stockfish كـ Blob Worker
+async function initEngine(){
+  const url='https://cdn.jsdelivr.net/npm/stockfish@16.0.0/src/stockfish.js';
+  const res=await fetch(url);
+  if(!res.ok) throw new Error('fetch failed '+res.status);
+  const code=await res.text();
+  const blob=new Blob([code], {type:'application/javascript'});
+  const blobUrl=URL.createObjectURL(blob);
+  engine=new Worker(blobUrl);
   return new Promise((resolve,reject)=>{
-    try{
-      engine=new Worker('https://cdn.jsdelivr.net/npm/stockfish@16.0.0/src/stockfish.js');
-      let ready=false;
-      engine.onmessage=e=>{
-        const d=e.data;
-        if(typeof d==='string' && d.includes('uciok') && !ready){
-          ready=true; resolve();
-        }
-      };
-      engine.onerror=()=>reject(new Error('Worker failed to load'));
-      engine.postMessage('uci');
-      setTimeout(()=>{ if(!ready) reject(new Error('timeout')); }, 10000);
-    }catch(err){ reject(err); }
+    let ready=false;
+    engine.onmessage=e=>{
+      const d=e.data;
+      if(typeof d==='string' && d.includes('uciok') && !ready){
+        ready=true; resolve();
+      }
+    };
+    engine.onerror=e=>reject(new Error('worker error'));
+    engine.postMessage('uci');
+    setTimeout(()=>{ if(!ready) reject(new Error('timeout')); }, 10000);
   });
 }
 
@@ -361,7 +317,6 @@ async function start(){
       <button class="copybtn" onclick="event.stopPropagation();copyText('${i+1}. ${moves[i].move} — ${moves[i].cls} (${ev??'?'})',this)">📋</button>`;
 
     status.textContent=`⏳ تحليل ${i+1}/${moves.length}...`;
-    // تحديث مربع التقييم فوق الرقعة مباشرة (أخضر للنقلات الصح)
     updateEvalBar(moves[i].cls, `${i+1}. ${moves[i].move}  ${sign(moves[i].cls)} ${label(moves[i].cls).split(' ')[1]}`);
   }
 
@@ -383,4 +338,4 @@ async function start(){
 }
 </script>
 </body>
-</html>
+</html> 
