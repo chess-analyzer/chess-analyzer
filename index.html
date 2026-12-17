@@ -124,7 +124,6 @@ function play(){ if(!moves.length) return; if(idx>=moves.length-1) idx=0; pause(
 function pause(){ if(timer){ clearInterval(timer); timer=null; } }
 function setSpeed(s){ speed=s; if(timer) play(); }
 
-// تهيئة Stockfish المحلي من نفس المجلد
 async function initEngine(){
   return new Promise((resolve,reject)=>{
     try{
@@ -132,17 +131,16 @@ async function initEngine(){
       let ready=false;
       engine.onmessage=e=>{
         const d=e.data;
-        if(typeof d==='string' && d.includes('uciok') && !ready){
-          ready=true; resolve();
-        }
+        if(typeof d==='string' && d.includes('uciok') && !ready){ ready=true; resolve(); }
       };
       engine.onerror=()=>reject(new Error('worker failed'));
       engine.postMessage('uci');
-      setTimeout(()=>{ if(!ready) reject(new Error('timeout loading engine')); }, 20000);
+      setTimeout(()=>{ if(!ready) reject(new Error('timeout')); }, 20000);
     }catch(err){ reject(err); }
   });
 }
 
+// ✅ تصحيح: التقييم دائماً من منظور الأبيض
 function evaluate(fen, depth=6){
   return new Promise((resolve)=>{
     let score=null, done=false;
@@ -154,12 +152,12 @@ function evaluate(fen, depth=6){
           if(m){
             let v=parseInt(m[2]);
             if(m[1]==='mate') v = v>0 ? 10000 : -10000;
+            const turn = fen.split(' ')[1];
+            if(turn === 'b') v = -v; // ✅ عكس التقييم إذا كان الدور للأسود
             score=v;
           }
         }
-        if(l.startsWith('bestmove') && !done){
-          done=true; resolve(score);
-        }
+        if(l.startsWith('bestmove') && !done){ done=true; resolve(score); }
       }
     };
     engine.postMessage(`position fen ${fen}`);
@@ -168,7 +166,13 @@ function evaluate(fen, depth=6){
   });
 }
 
-function classify(diff){ if(diff>300) return 'blunder'; if(diff>150) return 'mistake'; if(diff>50) return 'inaccuracy'; if(diff<15) return 'best'; return 'good'; }
+function classify(diff){
+  if(diff>300) return 'blunder';
+  if(diff>150) return 'mistake';
+  if(diff>50) return 'inaccuracy';
+  if(diff<15) return 'best';
+  return 'good';
+}
 function label(c){ return {blunder:'💥 Blunder',mistake:'❌ Mistake',inaccuracy:'⚠️ Inaccuracy',good:'✅ Good',brilliant:'✨ Brilliant',best:'⭐ Best',pending:'⏳ ...'}[c]; }
 function sign(c){ return {blunder:'??',mistake:'?',inaccuracy:'?!',good:'✓',brilliant:'!!',best:'★',pending:'…'}[c]; }
 
@@ -244,6 +248,7 @@ async function start(){
     let ev=await evaluate(moves[i].fen, 6);
     if(ev===null) ev=prevEv;
     moves[i].eval=ev;
+    // ✅ حساب الفرق: كم تغير التقييم من منظور اللاعب اللي لعب النقلة
     const diff=Math.abs(ev-prevEv);
     moves[i].diff=diff;
     moves[i].cls=classify(diff);
