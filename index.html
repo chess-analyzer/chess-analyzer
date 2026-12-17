@@ -3,501 +3,414 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>💛 اختبار الصداقة</title>
+<title>اختبار الذكاء والنمط</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{
   font-family:'Segoe UI',sans-serif;
   min-height:100vh;
-  background:linear-gradient(160deg,#fff7ed 0%,#ffedd5 50%,#fed7aa 100%);
-  color:#431407;padding:20px 14px;overflow-x:hidden;
+  background:linear-gradient(160deg,#0f172a,#1e293b);
+  color:#e2e8f0;
+  padding:20px 14px;
   transition:background .8s;
 }
-body.score-gold{background:linear-gradient(160deg,#fef3c7,#fde68a,#fbbf24)}
-body.score-silver{background:linear-gradient(160deg,#f1f5f9,#e2e8f0,#cbd5e1)}
-body.score-bronze{background:linear-gradient(160deg,#ffedd5,#fed7aa,#fdba74)}
-body.score-low{background:linear-gradient(160deg,#fecaca,#fca5a5,#ef4444);color:#450a0a}
-body.score-fail{background:linear-gradient(160deg,#1e1b4b,#312e81,#4c1d95);color:#e0e7ff}
+body.type-analyst{background:linear-gradient(160deg,#1e1b4b,#4c1d95)}
+body.type-diplomat{background:linear-gradient(160deg,#14532d,#1e3a8a)}
+body.type-sentinel{background:linear-gradient(160deg,#7c2d12,#78350f)}
+body.type-explorer{background:linear-gradient(160deg,#831843,#9d174d)}
+body.iq-gold{background:linear-gradient(160deg,#713f12,#fbbf24)}
+body.iq-blue{background:linear-gradient(160deg,#1e3a8a,#3b82f6)}
+body.iq-green{background:linear-gradient(160deg,#14532d,#22c55e)}
+body.iq-yellow{background:linear-gradient(160deg,#713f12,#eab308)}
+body.iq-red{background:linear-gradient(160deg,#7f1d1d,#ef4444)}
 
-.container{width:100%;max-width:560px;margin:0 auto;position:relative;z-index:1}
+.box{max-width:600px;margin:0 auto}
 .card{
-  background:#fff;border-radius:22px;padding:26px 20px;
-  box-shadow:0 20px 50px rgba(180,83,9,.18);
-  border:2px solid #fed7aa;margin-bottom:16px;
+  background:rgba(15,23,42,.85);
+  backdrop-filter:blur(10px);
+  border-radius:20px;
+  padding:26px 20px;
+  border:1px solid #334155;
+  margin-bottom:16px;
+  box-shadow:0 20px 50px rgba(0,0,0,.5);
 }
-h1{text-align:center;font-size:24px;color:#c2410c;margin-bottom:6px}
-.sub{text-align:center;font-size:13px;color:#9a3412;margin-bottom:20px;line-height:1.6}
-.field{margin-bottom:14px}
-label{display:block;font-size:13px;font-weight:bold;color:#7c2d12;margin-bottom:6px}
-input,textarea,select{
-  width:100%;padding:12px 14px;
-  background:#fffbf5;border:2px solid #fed7aa;border-radius:12px;
-  color:#431407;font-size:14px;font-family:inherit;outline:none;
-}
-.qBlock{
-  background:#fff7ed;border:2px dashed #fdba74;
-  border-radius:14px;padding:14px;margin-bottom:14px;position:relative;
-}
-.qBlock .qNum{
-  position:absolute;top:-10px;right:14px;
-  background:#f97316;color:#fff;font-size:11px;font-weight:bold;
-  padding:2px 10px;border-radius:10px;
-}
-.removeQ{
-  position:absolute;top:-10px;left:14px;
-  background:#dc2626;color:#fff;border:none;border-radius:50%;
-  width:24px;height:24px;font-size:14px;cursor:pointer;line-height:1;
-}
-.optRow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.optRow input{padding:9px 10px;font-size:13px}
-.correctRow{margin-top:8px;display:flex;align-items:center;gap:8px;font-size:12px;color:#7c2d12}
-.correctRow select{flex:1;padding:8px 10px;font-size:13px}
+h1{text-align:center;color:#a78bfa;font-size:24px;margin-bottom:6px}
+h2{text-align:center;color:#f1f5f9;font-size:18px;margin-bottom:16px}
+.sub{text-align:center;color:#94a3b8;font-size:13px;margin-bottom:20px;line-height:1.6}
 .btn{
   width:100%;padding:14px;margin-top:10px;
-  background:linear-gradient(135deg,#f97316,#ea580c);
+  background:linear-gradient(135deg,#8b5cf6,#7c3aed);
   border:none;border-radius:12px;color:#fff;
-  font-size:16px;font-weight:bold;cursor:pointer;font-family:inherit;
-  box-shadow:0 8px 20px rgba(234,88,12,.35);
+  font-size:16px;font-weight:bold;cursor:pointer;
+  font-family:inherit;
 }
-.btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(234,88,12,.45)}
-.btn.ghost{background:#fff;color:#c2410c;border:2px solid #fdba74;box-shadow:none}
+.btn.g{background:#334155;color:#e2e8f0}
+.btn.b{background:linear-gradient(135deg,#3b82f6,#2563eb)}
 .hidden{display:none}
-.progress{text-align:center;font-size:13px;color:#9a3412;margin-bottom:10px;font-weight:bold}
-.qTitle{font-size:18px;font-weight:bold;color:#7c2d12;text-align:center;margin:10px 0 16px}
-.optBtn{
+.q{font-size:17px;font-weight:bold;margin-bottom:16px;text-align:center;line-height:1.6}
+.opt{
   width:100%;padding:14px;margin-bottom:10px;
-  background:#fffbf5;border:2px solid #fdba74;border-radius:12px;
-  color:#431407;font-size:15px;font-family:inherit;cursor:pointer;
-  text-align:right;
+  background:#0f172a;border:2px solid #334155;
+  border-radius:12px;color:#e2e8f0;font-size:15px;
+  cursor:pointer;text-align:right;font-family:inherit;
+  transition:all .2s;
 }
-.optBtn:hover{border-color:#f97316;background:#fff7ed;transform:translateX(-4px)}
-.optBtn.selected{background:#fed7aa;border-color:#f97316;font-weight:bold}
-.resultBox{text-align:center;padding:10px 0}
-.bigScore{
-  font-size:70px;font-weight:900;line-height:1;
-  animation:scorePop .6s cubic-bezier(.3,1.5,.5,1);
-}
-@keyframes scorePop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
-.bigScore span{font-size:26px;opacity:.7}
-.reaction{
-  text-align:center;padding:20px 16px;
-  border-radius:20px;margin:14px 0;
-  animation:reactionIn .8s cubic-bezier(.3,1.4,.5,1);
-}
-@keyframes reactionIn{from{transform:scale(.5) rotate(-10deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
-.reaction.gold{background:linear-gradient(135deg,#fef3c7,#fde68a);border:3px solid #fbbf24;box-shadow:0 20px 60px rgba(251,191,36,.5)}
-.reaction.gold .reactEmoji{font-size:70px;display:block;animation:spin 2s linear infinite}
-@keyframes spin{100%{transform:rotate(360deg)}}
-.reaction.gold .reactText{font-size:26px;font-weight:900;color:#92400e;margin-top:8px}
-.reaction.silver{background:linear-gradient(135deg,#f1f5f9,#e2e8f0);border:3px solid #94a3b8;box-shadow:0 20px 60px rgba(148,163,184,.5)}
-.reaction.silver .reactEmoji{font-size:64px;display:block;animation:pulse 1.2s ease-in-out infinite}
-@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
-.reaction.silver .reactText{font-size:22px;font-weight:900;color:#475569;margin-top:8px}
-.reaction.bronze{background:linear-gradient(135deg,#ffedd5,#fed7aa);border:3px solid #fb923c;box-shadow:0 20px 60px rgba(251,146,60,.5)}
-.reaction.bronze .reactEmoji{font-size:60px;display:block;animation:shake 1.5s ease-in-out infinite}
-@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
-.reaction.bronze .reactText{font-size:20px;font-weight:900;color:#9a3412;margin-top:8px}
-.reaction.low{background:linear-gradient(135deg,#fecaca,#f87171);border:3px solid #dc2626;box-shadow:0 20px 60px rgba(220,38,38,.5);animation:reactionIn .8s cubic-bezier(.3,1.4,.5,1), angryShake .5s ease-in-out 1s infinite}
-@keyframes angryShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.reaction.low .reactEmoji{font-size:64px;display:block;animation:fire 1s ease-in-out infinite}
-@keyframes fire{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.1)}}
-.reaction.low .reactText{font-size:22px;font-weight:900;color:#7f1d1d;margin-top:8px}
-.reaction.fail{background:linear-gradient(135deg,#1e1b4b,#312e81);border:3px solid #7c3aed;box-shadow:0 20px 60px rgba(124,58,237,.6);animation:reactionIn .8s cubic-bezier(.3,1.4,.5,1), floatDark 3s ease-in-out infinite}
-@keyframes floatDark{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-.reaction.fail .reactEmoji{font-size:70px;display:block;animation:floatDark 2s ease-in-out infinite}
-.reaction.fail .reactText{font-size:22px;font-weight:900;color:#e0e7ff;margin-top:8px}
-.badge{display:inline-block;margin:8px 0;padding:8px 18px;border-radius:20px;font-size:14px;font-weight:bold}
-.badge-gold{background:#fef3c7;color:#92400e;border:2px solid #fbbf24}
-.badge-silver{background:#f1f5f9;color:#475569;border:2px solid #cbd5e1}
-.badge-bronze{background:#ffedd5;color:#9a3412;border:2px solid #fdba74}
-.badge-low{background:#fee2e2;color:#991b1b;border:2px solid #fca5a5}
-.badge-fail{background:#ede9fe;color:#5b21b6;border:2px solid #a78bfa}
-.stars{text-align:center;font-size:32px;margin:6px 0;letter-spacing:4px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
-.statBox{background:#fff7ed;border:2px solid #fed7aa;border-radius:12px;padding:10px 6px;text-align:center}
-.statNum{font-size:18px;font-weight:bold;color:#c2410c}
-.statLabel{font-size:10px;color:#9a3412;margin-top:2px}
-.board{background:#fff7ed;border:2px solid #fdba74;border-radius:16px;padding:14px;margin-top:16px}
-.board h3{color:#c2410c;font-size:16px;margin-bottom:12px;text-align:center}
-.playerRow{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:8px;background:#fff;border:2px solid #fed7aa;border-radius:12px}
-.playerRow.rank1{border-color:#fbbf24;background:linear-gradient(135deg,#fffbeb,#fef3c7)}
-.playerRow.rank2{border-color:#cbd5e1;background:#f8fafc}
-.playerRow.rank3{border-color:#fdba74;background:#ffedd5}
-.rankNum{width:28px;height:28px;border-radius:50%;background:#fdba74;color:#7c2d12;font-weight:bold;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
-.playerRow.rank1 .rankNum{background:#fbbf24;color:#78350f}
-.playerRow.rank2 .rankNum{background:#cbd5e1;color:#1e293b}
-.playerRow.rank3 .rankNum{background:#fdba74;color:#7c2d12}
-.playerInfo{flex:1}
-.playerName{font-weight:bold;color:#431407;font-size:14px}
-.playerScore{font-size:13px;color:#9a3412}
-.emptyState{text-align:center;padding:20px;color:#9a3412;font-size:13px}
-.loading{text-align:center;color:#9a3412;font-size:13px;padding:14px}
-.confetti{position:fixed;width:10px;height:14px;pointer-events:none;z-index:100;animation:confettiFall 2s linear forwards}
-@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
-.homeBtn{display:block;margin:20px auto 0;padding:12px 24px;background:linear-gradient(135deg,#f97316,#ea580c);border:none;border-radius:12px;color:#fff;font-size:15px;font-weight:bold;cursor:pointer;font-family:inherit;box-shadow:0 8px 20px rgba(234,88,12,.35)}
-.tryOwnBtn{width:100%;padding:18px;margin-top:16px;background:linear-gradient(135deg,#3b82f6,#2563eb);border:none;border-radius:14px;color:#fff;font-size:17px;font-weight:bold;cursor:pointer;font-family:inherit;box-shadow:0 12px 30px rgba(59,130,246,.5);transition:transform .15s}
-.tryOwnBtn:hover{transform:translateY(-3px) scale(1.02)}
+.opt:hover{border-color:#a78bfa;background:#1e1b4b}
+.opt.selected{background:#4c1d95;border-color:#a78bfa;font-weight:bold}
+.progress{text-align:center;color:#94a3b8;font-size:13px;margin-bottom:10px;font-weight:bold}
+.progressBar{height:6px;background:#334155;border-radius:3px;overflow:hidden;margin-bottom:16px}
+.progressFill{height:100%;background:linear-gradient(90deg,#8b5cf6,#ec4899);transition:width .3s}
+.typeBig{font-size:80px;font-weight:900;text-align:center;line-height:1;letter-spacing:4px;background:linear-gradient(135deg,#a78bfa,#ec4899,#60a5fa);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.typeName{text-align:center;font-size:20px;font-weight:bold;color:#f1f5f9;margin-top:8px}
+.typeDesc{text-align:center;font-size:14px;color:#cbd5e1;margin-top:8px;line-height:1.7}
+.traits{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.trait{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px}
+.trait-name{font-size:12px;color:#94a3b8;margin-bottom:6px}
+.trait-pair{display:flex;justify-content:space-between;font-size:13px;color:#e2e8f0;margin-bottom:4px}
+.trait-bar{height:8px;background:#334155;border-radius:4px;overflow:hidden}
+.trait-fill{height:100%;background:linear-gradient(90deg,#8b5cf6,#ec4899);transition:width .5s}
+.note{background:#0f172a;border:1px solid #334155;border-radius:12px;padding:14px;font-size:12px;color:#94a3b8;line-height:1.7;margin-top:14px}
+.iqScore{font-size:70px;font-weight:900;text-align:center;line-height:1;color:#60a5fa}
+.iqScore span{font-size:24px;opacity:.7}
+.iqBadge{display:block;text-align:center;margin:10px 0;font-size:18px;font-weight:bold}
+.svg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:240px;margin:0 auto 16px}
+.svg-cell{aspect-ratio:1;background:#0f172a;border:1px solid #334155;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:24px}
 </style>
 </head>
 <body>
-  <div class="container">
+<div class="box">
 
-  <div class="card" id="landingScreen">
-    <h1>💛 اختبار الصداقة</h1>
-    <p class="sub">سوّي اختبار صداقتك الخاص، شارك الرابط مع أصحابك</p>
-    <button class="tryOwnBtn" onclick="goToCreator()">✏️ سوّ اختبارك الخاص</button>
-    <button class="homeBtn hidden" onclick="showMyResults()" id="ownerResultsBtn">🏆 شوف نتائجي</button>
-  </div>
-
-  <div class="card hidden" id="creatorScreen">
-    <h1>💛 اختبار الصداقة</h1>
-    <p class="sub">اكتب أسئلة اختبار الصداقة</p>
-    <div class="field">
-      <label>اسم الاختبار</label>
-      <input type="text" id="quizTitle" value="هل أنت صديق حقيقي؟">
-    </div>
-    <div class="field">
-      <label>اسمك</label>
-      <input type="text" id="creatorName" placeholder="اسمك">
-    </div>
-    <div class="field">
-      <label>عدد الأسئلة</label>
-      <select id="qCount" onchange="buildQuestions()">
-        <option value="3">3 أسئلة</option>
-        <option value="4">4 أسئلة</option>
-        <option value="5" selected>5 أسئلة</option>
-        <option value="6">6 أسئلة</option>
-        <option value="8">8 أسئلة</option>
-        <option value="10">10 أسئلة</option>
-      </select>
-    </div>
-    <div id="questionsContainer"></div>
-    <button class="btn" onclick="generateQuiz()">🎁 إنشاء الاختبار</button>
-    <button class="btn ghost" onclick="showLanding()">↩️ رجوع</button>
-  </div>
-
-  <div class="card hidden" id="linkScreen">
-    <h1>✅ الاختبار جاهز!</h1>
-    <p class="sub">انسخ الرابط وأرسله لصديقك</p>
-    <div class="field">
-      <label>رابط الصديق</label>
-      <input type="text" id="shareLink" readonly onclick="this.select()">
-    </div>
-    <button class="btn" onclick="copyLink()">📋 نسخ الرابط</button>
-    <button class="btn ghost" onclick="previewQuiz()">👀 تجربة الاختبار بنفسك</button>
-    <button class="btn ghost" onclick="backToCreator()">↩️ رجوع</button>
-  </div>
-
-  <div class="card hidden" id="ownerResultsScreen">
-    <h1>🏆 نتائج اختباري</h1>
-    <p class="sub">كل الناس اللي جاوبوا</p>
-    <div class="board" id="ownerBoard">
-      <div class="loading">⏳ جاري تحميل الترتيب...</div>
-    </div>
-    <button class="btn ghost" onclick="showLanding()">↩️ رجوع</button>
-  </div>
-
-  <div class="card hidden" id="playerScreen">
-    <h1 id="playerQuizTitle">💛 اختبار الصداقة</h1>
-    <p class="sub" id="playerInfo"></p>
-    <div class="progress" id="progress"></div>
-    <div class="qTitle" id="qTitle"></div>
-    <div id="optionsContainer"></div>
-    <button class="btn" id="nextBtn" onclick="submitAnswer()" disabled>التالي</button>
-  </div>
-
-  <div class="card hidden" id="resultScreen">
-    <div class="resultBox">
-      <h1>نتيجتك</h1>
-      <div class="bigScore" id="bigScore">0<span>/100</span></div>
-      <div class="stars" id="starsRow"></div>
-      <div class="reaction" id="reactionBox">
-        <span class="reactEmoji" id="reactEmoji">🏆</span>
-        <div class="reactText" id="reactText">نتيجتك!</div>
-      </div>
-      <div class="badge" id="badgeBox"></div>
-      <div class="stats">
-        <div class="statBox"><div class="statNum" id="statCorrect">0</div><div class="statLabel">صحيحة</div></div>
-        <div class="statBox"><div class="statNum" id="statWrong">0</div><div class="statLabel">خاطئة</div></div>
-        <div class="statBox"><div class="statNum" id="statTotal">0</div><div class="statLabel">الإجمالي</div></div>
-      </div>
-      <div class="field" style="margin-top:16px">
-        <label>اسمك</label>
-        <input type="text" id="playerNameInput" placeholder="اكتب اسمك">
-      </div>
-      <button class="btn" onclick="saveMyScore()">💾 حفظ نتيجتي</button>
-      <button class="btn ghost" onclick="restartPlayer()">🔄 إعادة</button>
-      <button class="tryOwnBtn" onclick="goToCreator()">✏️ سوّ اختبارك الخاص</button>
-      <div class="board" id="playerBoard" style="margin-top:16px">
-        <h3>🏆 ترتيب الأصدقاء</h3>
-        <div id="playerBoardContent"><div class="loading">⏳</div></div>
-      </div>
+  <div class="card" id="home">
+    <h1>🧠 اختبار الذكاء والنمط</h1>
+    <p class="sub">اختباران مبنيان على نماذج علمية:<br>1) الذكاء السائل (Pattern)<br>2) نمط الشخصية (Jung 16-Type)</p>
+    <button class="btn b" onclick="startIQ()">🧩 اختبار الذكاء السائل</button>
+    <button class="btn" onclick="startPers()">🎭 اختبار نمط الشخصية</button>
+    <div class="note">
+      <b>المصادر:</b> Raven's Progressive Matrices (1938) للذكاء السائل، و Jung's Psychological Types (1921) لنمط الشخصية.
+      <br><b>تنبيه:</b> النتائج تقريبية وليست بديلاً عن تقييم رسمي.
     </div>
   </div>
 
+  <div class="card hidden" id="iqScreen">
+    <div class="progress" id="iqProgress"></div>
+    <div class="progressBar"><div class="progressFill" id="iqProgressFill"></div></div>
+    <div class="q" id="iqQ">أكمل النمط:</div>
+    <div class="svg-grid" id="iqGrid"></div>
+    <div id="iqOpts"></div>
+    <button class="btn" id="iqNext" onclick="iqSubmit()" disabled>التالي</button>
   </div>
-  <script>
-const JSONBIN_API_KEY = '$2a$10$YDEOcA67j602CYOM6iLgsOnuTdUIti6YIm3Ts/ZJ70nnINnIyiFW';
-const JSONBIN_BIN_ID = '6b241dca26847e55ce60b72e';
-const JSONBIN_URL = 'https://api.jsonbin.io/v3/b/' + JSONBIN_BIN_ID;
 
-let quiz = null;
-let answers = [];
-let currentIndex = 0;
-let selectedOption = null;
+  <div class="card hidden" id="iqResult">
+    <h2>نتيجة الذكاء السائل</h2>
+    <div class="iqScore" id="iqScore">0<span>/100</span></div>
+    <div class="iqBadge" id="iqBadge"></div>
+    <div style="text-align:center;font-size:14px;color:#cbd5e1;margin-top:10px;line-height:1.7" id="iqText"></div>
+    <div class="note">
+      <b>المصدر:</b> Raven's Progressive Matrices (1938) — يقيس الذكاء السائل (Fluid Intelligence).
+      <br><b>تنبيه:</b> تقريبي، ليس مقياس IQ رسمي.
+    </div>
+    <button class="btn g" onclick="backHome()">↩️ رجوع</button>
+    <button class="btn" onclick="shareResult('iq')">📋 نسخ النتيجة</button>
+  </div>
 
-function getReaction(score){
-  if(score >= 95) return { emoji:'👑', text:'أسطورة! أنت فنان!', badge:'👑 فنان', badgeClass:'badge-gold', reactClass:'reaction gold', bodyClass:'score-gold', confetti:true };
-  if(score >= 80) return { emoji:'🔥', text:'كفو! شغل نظيف', badge:'🔥 محترف', badgeClass:'badge-gold', reactClass:'reaction gold', bodyClass:'score-gold', confetti:true };
-  if(score >= 65) return { emoji:'😎', text:'مو بطال، بس مقبول', badge:'😎 مقبول', badgeClass:'badge-silver', reactClass:'reaction silver', bodyClass:'score-silver', confetti:false };
-  if(score >= 50) return { emoji:'🙂', text:'خوي نص نص', badge:'🙂 نص نص', badgeClass:'badge-bronze', reactClass:'reaction bronze', bodyClass:'score-bronze', confetti:false };
-  if(score >= 30) return { emoji:'😐', text:'ياخي أنت خوي؟', badge:'😐 مش خوي', badgeClass:'badge-low', reactClass:'reaction low', bodyClass:'score-low', confetti:false };
-  return { emoji:'💀', text:'أبلع بلوك، توب عليك', badge:'💀 فشل', badgeClass:'badge-fail', reactClass:'reaction fail', bodyClass:'score-fail', confetti:false };
-}
+  <div class="card hidden" id="persScreen">
+    <div class="progress" id="persProgress"></div>
+    <div class="progressBar"><div class="progressFill" id="persProgressFill"></div></div>
+    <div class="q" id="persQ"></div>
+    <div id="persOpts"></div>
+    <button class="btn" id="persNext" onclick="persSubmit()" disabled>التالي</button>
+  </div>
 
-async function fetchScores(){
-  try{
-    const res = await fetch(JSONBIN_URL + '/latest', { headers: { 'X-Master-Key': JSONBIN_API_KEY } });
-    const data = await res.json();
-    return data.record.scores || [];
-  } catch(e){ return []; }
-}
+  <div class="card hidden" id="persResult">
+    <div class="typeBig" id="typeBig"></div>
+    <div class="typeName" id="typeName"></div>
+    <div class="typeDesc" id="typeDesc"></div>
+    <div class="traits" id="traitsGrid"></div>
+    <div class="note">
+      <b>المصدر:</b> Carl Jung - Psychological Types (1921).
+      <br><b>تنبيه:</b> تقريبي، ليس تقييماً رسمياً.
+    </div>
+    <button class="btn g" onclick="restartPers()">🔄 إعادة</button>
+    <button class="btn" onclick="shareResult('pers')">📋 نسخ النتيجة</button>
+    <button class="btn g" onclick="backHome()">↩️ رجوع للرئيسية</button>
+  </div>
 
-async function saveScoreToServer(name, score, badge){
-  try{
-    const scores = await fetchScores();
-    scores.push({ name, score, badge, quizTitle: quiz.title, ts: Date.now() });
-    await fetch(JSONBIN_URL, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json', 'X-Master-Key': JSONBIN_API_KEY },
-      body: JSON.stringify({ scores })
-    });
-    return true;
-  } catch(e){ return false; }
-}
+</div>
 
-async function renderLeaderboard(containerId, filterQuizTitle){
-  const container = document.getElementById(containerId);
-  if(!container) return;
-  container.innerHTML = '<div class="loading">⏳ تحميل...</div>';
-  let scores = await fetchScores();
-  if(filterQuizTitle) scores = scores.filter(s => s.quizTitle === filterQuizTitle);
-  if(scores.length === 0){ container.innerHTML = '<div class="emptyState">لسه محد جاوب!</div>'; return; }
-  scores.sort((a, b) => b.score - a.score);
-  container.innerHTML = '';
-  scores.forEach((s, i) => {
-    const row = document.createElement('div');
-    row.className = 'playerRow' + (i === 0 ? ' rank1' : i === 1 ? ' rank2' : i === 2 ? ' rank3' : '');
-    row.innerHTML = '<div class="rankNum">' + (i+1) + '</div><div class="playerInfo"><div class="playerName">' + s.name + '</div><div class="playerScore">' + s.score + '/100 — ' + s.badge + '</div></div>';
-    container.appendChild(row);
-  });
-}
+<script>
+// ============ اختبار الذكاء ============
+const iqQuestions = [
+  {pattern:['🔴','🔵','🔴'], answer:'🔵', options:['🔴','🔵','🟢','🟡']},
+  {pattern:['1','2','3'], answer:'4', options:['3','4','5','6']},
+  {pattern:['▲','▲▲','▲▲▲'], answer:'▲▲▲▲', options:['▲▲▲','▲▲▲▲','▲▲▲▲▲','▲▲']},
+  {pattern:['⬛','⬜','⬛'], answer:'⬜', options:['⬛','⬜','🔳','🔲']},
+  {pattern:['2','4','6'], answer:'8', options:['7','8','9','10']},
+  {pattern:['A','C','E'], answer:'G', options:['F','G','H','I']},
+  {pattern:['🔺','🔻','🔺'], answer:'🔻', options:['🔺','🔻','⚪','⚫']},
+  {pattern:['1','3','9'], answer:'27', options:['12','18','27','81']},
+  {pattern:['A','B','D'], answer:'G', options:['E','F','G','H']},
+  {pattern:['1','2','4'], answer:'8', options:['6','8','10','16']},
+  {pattern:['z','y','x'], answer:'w', options:['v','w','u','t']},
+  {pattern:['🔴','🔴🔵','🔴🔴🔵'], answer:'🔴🔴🔴🔵', options:['🔴🔴🔵','🔴🔴🔴🔵','🔵🔵🔵🔵','🔴🔵🔵🔵']},
+  {pattern:['2','3','5'], answer:'7', options:['6','7','8','9']},
+  {pattern:['1','1','2'], answer:'3', options:['2','3','4','5']},
+  {pattern:['A','B','C','D'], answer:'E', options:['E','F','G','H']}
+];
 
-function buildQuestions(){
-  const count = parseInt(document.getElementById('qCount').value);
-  const container = document.getElementById('questionsContainer');
-  container.innerHTML = '';
-  for(let i = 0; i < count; i++) container.appendChild(createQuestionBlock(i+1));
-}
+let iqIdx = 0, iqScore = 0, iqSel = null;
 
-function createQuestionBlock(num){
-  const block = document.createElement('div');
-  block.className = 'qBlock';
-  block.innerHTML = '<span class="qNum">سؤال ' + num + '</span><button class="removeQ" onclick="this.parentElement.remove()">×</button><div class="field"><label>السؤال</label><input type="text" class="q-input" placeholder="السؤال"></div><div class="optRow"><input type="text" class="opt-input" placeholder="خيار 1"><input type="text" class="opt-input" placeholder="خيار 2"><input type="text" class="opt-input" placeholder="خيار 3"><input type="text" class="opt-input" placeholder="خيار 4"></div><div class="correctRow"><span>الإجابة الصحيحة:</span><select class="correct-select"><option value="0">خيار 1</option><option value="1">خيار 2</option><option value="2">خيار 3</option><option value="3">خيار 4</option></select></div>';
-  return block;
-}
-
-function generateQuiz(){
-  const title = document.getElementById('quizTitle').value.trim() || 'اختبار الصداقة';
-  const creator = document.getElementById('creatorName').value.trim() || 'شخص';
-  const blocks = document.querySelectorAll('.qBlock');
-  if(blocks.length === 0){ alert('أضف أسئلة'); return; }
-  const questions = [];
-  for(const block of blocks){
-    const qText = block.querySelector('.q-input').value.trim();
-    const opts = [...block.querySelectorAll('.opt-input')].map(i => i.value.trim());
-    const correct = parseInt(block.querySelector('.correct-select').value);
-    if(!qText){ alert('عبّي كل الأسئلة'); return; }
-    if(opts.filter(o => o).length < 2){ alert('كل سؤال يحتاج خيارين'); return; }
-    questions.push({ text: qText, options: opts.filter(o => o), correct: correct });
-  }
-  quiz = { title, creator, questions };
-  const encoded = btoa(encodeURIComponent(JSON.stringify(quiz)));
-  document.getElementById('shareLink').value = location.origin + location.pathname + '?q=' + encoded;
-  localStorage.setItem('myOwnerLink', location.origin + location.pathname + '?owner=1&q=' + encoded);
-  document.getElementById('creatorScreen').classList.add('hidden');
-  document.getElementById('linkScreen').classList.remove('hidden');
-}
-
-function copyLink(){
-  const input = document.getElementById('shareLink');
-  input.select();
-  navigator.clipboard.writeText(input.value);
-  alert('✅ تم النسخ!');
-}
-
-function previewQuiz(){
-  const encoded = btoa(encodeURIComponent(JSON.stringify(quiz)));
-  location.search = '?q=' + encoded;
-}
-
-function backToCreator(){
-  document.getElementById('linkScreen').classList.add('hidden');
-  document.getElementById('creatorScreen').classList.remove('hidden');
-}
-
-function startPlayerQuiz(){
-  document.getElementById('creatorScreen').classList.add('hidden');
-  document.getElementById('linkScreen').classList.add('hidden');
-  document.getElementById('resultScreen').classList.add('hidden');
-  document.getElementById('landingScreen').classList.add('hidden');
-  document.getElementById('ownerResultsScreen').classList.add('hidden');
-  document.getElementById('playerScreen').classList.remove('hidden');
-  document.getElementById('playerQuizTitle').textContent = '💛 ' + quiz.title;
-  document.getElementById('playerInfo').textContent = 'من ' + quiz.creator;
-  answers = []; currentIndex = 0; selectedOption = null;
-  renderQuestion();
-}
-
-function renderQuestion(){
-  const q = quiz.questions[currentIndex];
-  document.getElementById('progress').textContent = 'السؤال ' + (currentIndex+1) + ' من ' + quiz.questions.length;
-  document.getElementById('qTitle').textContent = q.text;
-  const container = document.getElementById('optionsContainer');
-  container.innerHTML = '';
-  q.options.forEach((opt, i) => {
-    const btn = document.createElement('button');
-    btn.className = 'optBtn';
-    btn.textContent = opt;
-    btn.onclick = () => {
-      document.querySelectorAll('.optBtn').forEach(b => b.classList.remove('selected'));
-      btn.classList.add('selected');
-      selectedOption = i;
-      document.getElementById('nextBtn').disabled = false;
-      document.getElementById('nextBtn').textContent = (currentIndex === quiz.questions.length - 1) ? '🎉 اعرض النتيجة' : 'التالي';
-    };
-    container.appendChild(btn);
-  });
-  document.getElementById('nextBtn').disabled = true;
-  document.getElementById('nextBtn').textContent = 'اختر إجابة';
-}
-
-function submitAnswer(){
-  if(selectedOption === null) return;
-  answers.push(selectedOption);
-  currentIndex++;
-  if(currentIndex >= quiz.questions.length) showResult();
-  else { selectedOption = null; renderQuestion(); }
-}
-
-function showResult(){
-  document.getElementById('playerScreen').classList.add('hidden');
-  document.getElementById('resultScreen').classList.remove('hidden');
-  let correctCount = 0;
-  quiz.questions.forEach((q, i) => { if(answers[i] === q.correct) correctCount++; });
-  const score = Math.round((correctCount / quiz.questions.length) * 100);
-  const r = getReaction(score);
-  document.body.className = r.bodyClass;
-  document.getElementById('bigScore').innerHTML = score + '<span>/100</span>';
-  document.getElementById('reactionBox').className = r.reactClass;
-  document.getElementById('reactEmoji').textContent = r.emoji;
-  document.getElementById('reactText').textContent = r.text;
-  const starCount = Math.round(score / 20);
-  document.getElementById('starsRow').textContent = '★'.repeat(starCount) + '☆'.repeat(5 - starCount);
-  const badge = document.getElementById('badgeBox');
-  badge.textContent = r.badge;
-  badge.className = r.badgeClass;
-  document.getElementById('statCorrect').textContent = correctCount;
-  document.getElementById('statWrong').textContent = quiz.questions.length - correctCount;
-  document.getElementById('statTotal').textContent = quiz.questions.length;
-  window._lastScore = score;
-  window._lastBadge = r.badge;
-  if(r.confetti) for(let i = 0; i < 50; i++) spawnConfetti();
-  renderLeaderboard('playerBoardContent');
-}
-
-function spawnConfetti(){
-  const colors = ['#fbbf24','#f59e0b','#ec4899','#8b5cf6','#3b82f6','#22c55e'];
-  for(let i = 0; i < 50; i++){
-    const c = document.createElement('div');
-    c.className = 'confetti';
-    c.style.background = colors[Math.floor(Math.random()*colors.length)];
-    c.style.left = Math.random()*100 + 'vw';
-    c.style.animationDelay = Math.random()*0.5 + 's';
-    c.style.animationDuration = (1.5 + Math.random()*1.5) + 's';
-    document.body.appendChild(c);
-    setTimeout(() => c.remove(), 2500);
-  }
-}
-
-async function saveMyScore(){
-  const name = document.getElementById('playerNameInput').value.trim();
-  if(!name){ alert('اكتب اسمك'); return; }
-  document.getElementById('playerNameInput').disabled = true;
-  const success = await saveScoreToServer(name, window._lastScore, window._lastBadge);
-  if(success){ alert('✅ تم الحفظ!'); renderLeaderboard('playerBoardContent'); }
-  else { alert('❌ فشل'); document.getElementById('playerNameInput').disabled = false; }
-}
-
-function restartPlayer(){
+function startIQ(){
+  showOnly('iqScreen');
+  iqIdx = 0; iqScore = 0; iqSel = null;
   document.body.className = '';
-  document.getElementById('resultScreen').classList.add('hidden');
-  startPlayerQuiz();
+  renderIQ();
 }
 
-function showLanding(){
-  document.getElementById('creatorScreen').classList.add('hidden');
-  document.getElementById('linkScreen').classList.add('hidden');
-  document.getElementById('playerScreen').classList.add('hidden');
-  document.getElementById('resultScreen').classList.add('hidden');
-  document.getElementById('ownerResultsScreen').classList.add('hidden');
-  document.getElementById('landingScreen').classList.remove('hidden');
-  const ownerLink = localStorage.getItem('myOwnerLink');
-  const btn = document.getElementById('ownerResultsBtn');
-  if(ownerLink) btn.classList.remove('hidden');
-  else btn.classList.add('hidden');
+function renderIQ(){
+  const q = iqQuestions[iqIdx];
+  document.getElementById('iqProgress').textContent = 'السؤال ' + (iqIdx+1) + ' من ' + iqQuestions.length;
+  document.getElementById('iqProgressFill').style.width = (iqIdx/iqQuestions.length*100) + '%';
+  document.getElementById('iqQ').textContent = 'أكمل النمط:';
+  const grid = document.getElementById('iqGrid');
+  grid.innerHTML = '';
+  q.pattern.forEach(p => {
+    const c = document.createElement('div');
+    c.className = 'svg-cell';
+    c.textContent = p;
+    grid.appendChild(c);
+  });
+  const opts = document.getElementById('iqOpts');
+  opts.innerHTML = '';
+  q.options.forEach(o => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = o;
+    b.onclick = () => {
+      document.querySelectorAll('#iqOpts .opt').forEach(x => x.classList.remove('selected'));
+      b.classList.add('selected');
+      iqSel = o;
+      document.getElementById('iqNext').disabled = false;
+      document.getElementById('iqNext').textContent = (iqIdx === iqQuestions.length-1) ? 'اعرض النتيجة' : 'التالي';
+    };
+    opts.appendChild(b);
+  });
+  document.getElementById('iqNext').disabled = true;
+  document.getElementById('iqNext').textContent = 'اختر إجابة';
 }
 
-function goToCreator(){
-  document.getElementById('landingScreen').classList.add('hidden');
-  document.getElementById('creatorScreen').classList.remove('hidden');
-  buildQuestions();
+function iqSubmit(){
+  if(iqSel === null) return;
+  if(iqSel === iqQuestions[iqIdx].answer) iqScore++;
+  iqIdx++;
+  if(iqIdx >= iqQuestions.length) showIQResult();
+  else { iqSel = null; renderIQ(); }
 }
 
-function showMyResults(){
-  const ownerLink = localStorage.getItem('myOwnerLink');
-  if(!ownerLink){ alert('لسه ما سويت اختبار'); return; }
-  const params = new URLSearchParams(ownerLink.split('?')[1]);
-  const encoded = params.get('q');
-  try {
-    quiz = JSON.parse(decodeURIComponent(atob(encoded)));
-    document.getElementById('landingScreen').classList.add('hidden');
-    document.getElementById('ownerResultsScreen').classList.remove('hidden');
-    renderLeaderboard('ownerBoard', quiz.title);
-  } catch(e){ alert('خطأ'); }
+function showIQResult(){
+  showOnly('iqResult');
+  const pct = Math.round(iqScore / iqQuestions.length * 100);
+  document.getElementById('iqScore').innerHTML = pct + '<span>/100</span>';
+  let badge, text, bodyCls;
+  if(pct >= 90){ badge = '🌟 عبقري'; bodyCls = 'iq-gold'; text = 'نتيجة ممتازة! قدرة عالية جداً على حل الأنماط.'; }
+  else if(pct >= 70){ badge = '🔥 ممتاز'; bodyCls = 'iq-blue'; text = 'نتيجة جيدة جداً. قدرة قوية على التحليل البصري.'; }
+  else if(pct >= 50){ badge = '👍 جيد'; bodyCls = 'iq-green'; text = 'نتيجة متوسطة. قدرة جيدة على حل المشكلات.'; }
+  else if(pct >= 30){ badge = '📈 مقبول'; bodyCls = 'iq-yellow'; text = 'نتيجة متوسطة. يمكنك التحسن بالتدريب.'; }
+  else { badge = '💪 تحتاج تدريب'; bodyCls = 'iq-red'; text = 'نتيجة منخفضة. لا تقلق — الذكاء السائل يتطور بالتدريب.'; }
+  document.body.className = bodyCls;
+  document.getElementById('iqBadge').textContent = badge;
+  document.getElementById('iqText').textContent = text;
 }
 
-(function init(){
-  const params = new URLSearchParams(location.search);
-  const encoded = params.get('q');
-  if(encoded){
-    try {
-      quiz = JSON.parse(decodeURIComponent(atob(encoded)));
-      const isOwner = params.get('owner') === '1';
-      if(isOwner){
-        document.getElementById('landingScreen').classList.add('hidden');
-        document.getElementById('ownerResultsScreen').classList.remove('hidden');
-        renderLeaderboard('ownerBoard', quiz.title);
-      } else {
-        startPlayerQuiz();
-      }
-    } catch(e){
-      showLanding();
-    }
+// ============ اختبار الشخصية (5 خيارات) ============
+const questions = [
+  {q:'في الحفلات، تفضل التحدث مع كثير من الناس؟', dim:'e'},
+  {q:'عندما تكون في مشكلة، تتحدث مع الآخرين لحلها؟', dim:'e'},
+  {q:'أنت أكثر راحة وسط الناس؟', dim:'e'},
+  {q:'عندما تدخل مكاناً فيه أناس، تبادر بالترحيب؟', dim:'e'},
+  {q:'بعد يوم طويل، تحتاج الخروج مع الأصدقاء؟', dim:'e'},
+  {q:'تفضل العمل في فريق؟', dim:'e'},
+  {q:'أفكارك: تتحدث بها أولاً ثم تفكر؟', dim:'e'},
+  {q:'تهتم أكثر بالتفاصيل الواقعية؟', dim:'s'},
+  {q:'عندما تقرأ قصة، تركز على الأحداث؟', dim:'s'},
+  {q:'تفضل التعليمات الواضحة؟', dim:'s'},
+  {q:'أنت أكثر ميلاً إلى الحقائق الملموسة؟', dim:'s'},
+  {q:'في العمل، تفضل خطوات واضحة؟', dim:'s'},
+  {q:'تفكر عادة في الواقع؟', dim:'s'},
+  {q:'تتعلم أفضل من خلال التجربة العملية؟', dim:'s'},
+  {q:'عند اتخاذ القرار، تحكم بالمنطق؟', dim:'t'},
+  {q:'عندما يختلف شخص معك، تركز على الحق؟', dim:'t'},
+  {q:'تفضل الصراحة؟', dim:'t'},
+  {q:'أكثر ما يزعجك هو المنطق الخاطئ؟', dim:'t'},
+  {q:'في الحكم على الناس، تفضل الموضوعية؟', dim:'t'},
+  {q:'أفضل قرار هو ما هو منطقي؟', dim:'t'},
+  {q:'تساعد الناس عبر الحلول؟', dim:'t'},
+  {q:'تفضل التخطيط والتنظيم؟', dim:'j'},
+  {q:'في مشاريعك، تنهي قبل الموعد؟', dim:'j'},
+  {q:'تفضل القرار المحدد؟', dim:'j'},
+  {q:'يومك منظم؟', dim:'j'},
+  {q:'عندما تكون في رحلة، تخطط مسبقاً؟', dim:'j'},
+  {q:'تفضل الوضوح؟', dim:'j'},
+  {q:'تشعر بالراحة مع الالتزام؟', dim:'j'}
+];
+
+// 5 خيارات: نعم / تقريباً نعم / نص نص / تقريباً لا / لا
+const choiceLabels = ['نعم', 'تقريباً نعم', 'نص نص', 'تقريباً لا', 'لا'];
+const choiceValues = [5, 4, 3, 2, 1];
+
+const types = {
+  INTJ:{name:'المخطط',desc:'استراتيجي، مستقل، يرى الصورة الكبيرة. منظم، حاسم، هادئ.'},
+  INTP:{name:'المنطقي',desc:'عقلاني، فضولي، محب للتحليل. يبحث عن الفهم العميق.'},
+  ENTJ:{name:'القائد',desc:'قائد قوي، حاسم، استراتيجي. يحب التحدي، لا يخاف.'},
+  ENTP:{name:'المخترع',desc:'سريع البديهة، مبتكر، يحب الجدال والابتكار. مفكر، متحمس، لا يمل.'},
+  INFJ:{name:'المستشار',desc:'عميق، حساس، مثالي. يفهم الناس بسرعة، يحب مساعدتهم.'},
+  INFP:{name:'الوسيط',desc:'حالم، مثالي، حساس. يبحث عن المعنى، يحب الخير.'},
+  ENFJ:{name:'المعلم',desc:'ملهم، متعاون، كاريزمي. يفكر بغيره، يقود بالإلهام.'},
+  ENFP:{name:'المنطلق',desc:'متحمس، مبدع، حنون. يحب الناس، يكره القيود.'},
+  ISTJ:{name:'المفتش',desc:'مسؤول، منظم، دقيق. يحب الروتين، يفي بالوعود.'},
+  ISFJ:{name:'المدافع',desc:'مخلص، هادئ، دافئ. يحمي من يحب، يفي بالوعود.'},
+  ESTJ:{name:'التنفيذي',desc:'منظم، عملي، حاسم. يحب الوضوح والنتائج.'},
+  ESFJ:{name:'القنصل',desc:'اجتماعي، دافئ، حنون. يحب مساعدة الناس، ودود.'},
+  ISTP:{name:'الحرفي',desc:'عملي، هادئ، بارع. يحل المشكلات بيديه.'},
+  ISFP:{name:'الفنان',desc:'حساس، فني، هادئ. يعبر بالفن، يحب الجمال.'},
+  ESTP:{name:'المقدام',desc:'نشيط، جرئ، عملي. يحب الحركة، يحل المشكلات فوراً.'},
+  ESFP:{name:'المنشد',desc:'مرح، عفوي، اجتماعي. يملأ المكان بالحياة.'}
+};
+
+let persIdx = 0, persSel = null, persAnswers = [];
+
+function startPers(){
+  showOnly('persScreen');
+  persIdx = 0; persSel = null; persAnswers = [];
+  document.body.className = '';
+  renderPers();
+}
+
+function renderPers(){
+  const q = questions[persIdx];
+  document.getElementById('persProgress').textContent = 'السؤال ' + (persIdx+1) + ' من ' + questions.length;
+  document.getElementById('persProgressFill').style.width = (persIdx/questions.length*100) + '%';
+  document.getElementById('persQ').textContent = q.q;
+  const opts = document.getElementById('persOpts');
+  opts.innerHTML = '';
+
+  choiceLabels.forEach((label, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = label;
+    b.onclick = () => {
+      document.querySelectorAll('#persOpts .opt').forEach(x => x.classList.remove('selected'));
+      b.classList.add('selected');
+      persSel = choiceValues[i];
+      document.getElementById('persNext').disabled = false;
+      document.getElementById('persNext').textContent = (persIdx === questions.length-1) ? 'اعرض النتيجة' : 'التالي';
+    };
+    opts.appendChild(b);
+  });
+
+  document.getElementById('persNext').disabled = true;
+  document.getElementById('persNext').textContent = 'اختر إجابة';
+}
+
+function persSubmit(){
+  if(persSel === null) return;
+  persAnswers.push({dim: questions[persIdx].dim, val: persSel});
+  persIdx++;
+  if(persIdx >= questions.length) showPersResult();
+  else { persSel = null; renderPers(); }
+}
+
+function showPersResult(){
+  showOnly('persResult');
+
+  // حساب درجات لكل بُعد (0-7 لكل بُعد)
+  const dimSum = {e:0, s:0, t:0, j:0};
+  persAnswers.forEach(a => { dimSum[a.dim] += a.val; });
+
+  // كل بُعد 7 أسئلة × 5 = 35 كحد أقصى
+  // إذا avg >= 3 (نص نص) → E/S/T/J، أقل → I/N/F/P
+  const threshold = 21; // 7 × 3
+
+  const type =
+    (dimSum.e >= threshold ? 'E' : 'I') +
+    (dimSum.s >= threshold ? 'S' : 'N') +
+    (dimSum.t >= threshold ? 'T' : 'F') +
+    (dimSum.j >= threshold ? 'J' : 'P');
+
+  const analyst = ['INTJ','INTP','ENTJ','ENTP'];
+  const diplomat = ['INFJ','INFP','ENFJ','ENFP'];
+  const sentinel = ['ISTJ','ISFJ','ESTJ','ESFJ'];
+  const explorer = ['ISTP','ISFP','ESTP','ESFP'];
+  let bg = '';
+  if(analyst.includes(type)) bg = 'type-analyst';
+  else if(diplomat.includes(type)) bg = 'type-diplomat';
+  else if(sentinel.includes(type)) bg = 'type-sentinel';
+  else bg = 'type-explorer';
+  document.body.className = bg;
+
+  document.getElementById('typeBig').textContent = type;
+  document.getElementById('typeName').textContent = types[type].name;
+  document.getElementById('typeDesc').textContent = types[type].desc;
+
+  // نسب مئوية
+  const pct = {
+    e: Math.round(dimSum.e / 35 * 100),
+    s: Math.round(dimSum.s / 35 * 100),
+    t: Math.round(dimSum.t / 35 * 100),
+    j: Math.round(dimSum.j / 35 * 100)
+  };
+
+  const grid = document.getElementById('traitsGrid');
+  grid.innerHTML = '';
+  const pairs = [
+    ['E','I','انبساط / انطواء', pct.e],
+    ['S','N','حسي / حدسي', pct.s],
+    ['T','F','تفكير / عاطفة', pct.t],
+    ['J','P','حكم / إدراك', pct.j]
+  ];
+  pairs.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'trait';
+    div.innerHTML = '<div class="trait-name">' + p[2] + '</div><div class="trait-pair"><span>' + p[0] + '</span><span>' + p[1] + '</span></div><div class="trait-bar"><div class="trait-fill" style="width:' + p[3] + '%"></div></div><div style="font-size:11px;color:#94a3b8;margin-top:4px">' + p[3] + '%</div>';
+    grid.appendChild(div);
+  });
+
+  window._persType = type;
+  window._persName = types[type].name;
+}
+
+function restartPers(){
+  document.body.className = '';
+  showOnly('home');
+}
+
+// ============ التنقل ============
+function showOnly(id){
+  ['home','iqScreen','iqResult','persScreen','persResult'].forEach(x => {
+    document.getElementById(x).classList.add('hidden');
+  });
+  document.getElementById(id).classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+
+function backHome(){
+  document.body.className = '';
+  showOnly('home');
+}
+
+function shareResult(kind){
+  let text;
+  if(kind === 'iq'){
+    text = 'نتيجتي في اختبار الذكاء السائل: ' + document.getElementById('iqScore').textContent;
   } else {
-    showLanding();
+    text = 'شخصيتي: ' + window._persType + ' — ' + window._persName;
   }
-})();
+  if(navigator.share){
+    navigator.share({title:'نتيجتي', text: text});
+  } else {
+    navigator.clipboard.writeText(text);
+    alert('✅ تم النسخ!');
+  }
+}
 </script>
 </body>
 </html>
